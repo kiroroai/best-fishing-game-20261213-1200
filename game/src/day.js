@@ -80,7 +80,7 @@ export function daysLeft(state) {
 // A landed catch is sold at the rail the moment it lands: price by
 // weight, combo on top, market order bonus when an order fills.
 export function settleCatch(state, caught, kg) {
-  const comboRate = state.tools.basket ? 0.2 : 0.1;
+  const comboRate = (state.tools.basket ? 0.2 : 0.1) + (state.tools.scales ? 0.05 : 0);
   const comboBonus = 1 + Math.min(state.combo, 8) * comboRate;
   let price = Math.round(caught.price * Math.max(kg, 0.2) * comboBonus);
   let orderBonus = 0;
@@ -96,7 +96,7 @@ export function settleCatch(state, caught, kg) {
   state.dayEarned += total;
   state.dayCaught += 1;
   state.totalCaught += 1;
-  state.ledger.push({ name: caught.name, kg, price: total, legend: !!caught.legend });
+  state.ledger.push({ id: caught.id, name: caught.name, kg, price: total, legend: !!caught.legend });
   const entry = state.log[caught.id] || { count: 0, best: 0 };
   entry.count += 1;
   entry.best = Math.max(entry.best, kg);

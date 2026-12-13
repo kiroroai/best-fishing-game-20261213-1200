@@ -7,8 +7,8 @@ export const PHASES = ["dawn", "morning", "noon", "dusk", "night"];
 
 export const SPOTS = [
   { id: "jetty", name: "Jetty", unlock: 0, blurb: "Home planks. Honest fish, all day." },
-  { id: "marsh", name: "Reed Marsh", unlock: 180, blurb: "Still water, shy fish, dawn and dusk." },
-  { id: "channel", name: "Deep Channel", unlock: 450, blurb: "Cold current. Heavy fish, heavy line." },
+  { id: "marsh", name: "Reed Marsh", unlock: 180, blurb: "Still water, shy fish." },
+  { id: "channel", name: "Deep Channel", unlock: 450, blurb: "Cold current, heavy fish." },
 ];
 
 // shape: body length factor, pattern drawn by water.js, colour pair.
@@ -33,6 +33,13 @@ export const SPECIES = [
   { id: "sturgeon", name: "Old Sturgeon", spots: ["channel"], depth: 2, phases: [4, 0], rarity: 3, kg: [6.0, 18.0], price: 78, fight: 2.8, len: 1.35, body: "#6b6f6a", belly: "#dcd8c4", pattern: "plates" },
   { id: "kingfisher", name: "Kingfisher Fish", spots: ["marsh", "jetty"], depth: 0, phases: [0], rarity: 2.5, kg: [0.3, 0.8], price: 160, fight: 0.9, len: 0.6, body: "#1f8a9c", belly: "#f08a3c", pattern: "plain" },
   { id: "moonfish", name: "Moonfish", spots: ["channel", "jetty"], depth: 1, phases: [4], rarity: 2.5, kg: [1.0, 3.5], price: 150, fight: 1.5, len: 0.9, body: "#b9c4c9", belly: "#ffffff", pattern: "glow" },
+  { id: "dace", name: "Copper Dace", spots: ["jetty", "marsh"], depth: 0, phases: [0, 1, 3], rarity: 16, kg: [0.2, 0.8], price: 32, fight: 0.6, len: 0.62, body: "#b56a32", belly: "#f6dcb0", pattern: "stripes" },
+  { id: "anchovy", name: "Brine Anchovy", spots: ["jetty", "channel"], depth: 0, phases: [1, 2], rarity: 18, kg: [0.2, 0.7], price: 34, fight: 0.8, len: 0.7, body: "#3f7d8c", belly: "#eef4e2", pattern: "bands" },
+  { id: "loach", name: "Stone Loach", spots: ["marsh", "jetty"], depth: 2, phases: [1, 3, 4], rarity: 11, kg: [0.3, 1.1], price: 40, fight: 0.7, len: 0.85, body: "#77684a", belly: "#e8dcbc", pattern: "spots" },
+  { id: "goby", name: "Glass Goby", spots: ["marsh"], depth: 1, phases: [2, 3], rarity: 4.5, kg: [0.2, 0.6], price: 95, fight: 0.5, len: 0.5, body: "#9fc6bd", belly: "#ffffff", pattern: "glow" },
+  { id: "saury", name: "Silver Saury", spots: ["channel"], depth: 0, phases: [0, 1, 2], rarity: 9, kg: [0.5, 1.6], price: 56, fight: 1.4, len: 1.2, body: "#6f9aa8", belly: "#f2f4e4", pattern: "stripes" },
+  { id: "monk", name: "Mud Monk", spots: ["channel"], depth: 2, phases: [3, 4], rarity: 4, kg: [3.0, 10.0], price: 68, fight: 2.2, len: 1.1, body: "#5b4a3f", belly: "#d8c8ae", pattern: "patches" },
+  { id: "amberjack", name: "Tide Amberjack", spots: ["channel", "jetty"], depth: 1, phases: [0, 1, 3], rarity: 5, kg: [2.0, 7.0], price: 74, fight: 2.3, len: 1.15, body: "#2f6d5e", belly: "#f4e6ba", pattern: "bands" },
   // One legend per spot. Rare, heavy, and worth telling the harbour about.
   { id: "ledgercarp", name: "The Ledger Carp", spots: ["jetty"], depth: 1, phases: [0, 3], rarity: 0.7, kg: [7.0, 12.0], price: 90, fight: 2.6, len: 1.3, body: "#b8862e", belly: "#f7df9e", pattern: "plates", legend: true },
   { id: "reedmother", name: "Reedmother", spots: ["marsh"], depth: 2, phases: [0, 4], rarity: 0.7, kg: [8.0, 15.0], price: 95, fight: 2.9, len: 1.4, body: "#476b52", belly: "#e3e8b8", pattern: "patches", legend: true },
@@ -48,21 +55,24 @@ export const JUNK = [
 ];
 
 export const BAITS = [
-  { id: "worm", name: "Worm", cost: 1, pull: 1.0, blurb: "Reliable. Everything eats worm." },
+  { id: "worm", name: "Worm", cost: 1, pull: 1.0, blurb: "Everything eats worm." },
   { id: "shrimp", name: "Shrimp", cost: 4, pull: 1.5, blurb: "Bites half again faster." },
-  { id: "spoon", name: "Copper Spoon", cost: 9, pull: 1.2, rare: 2.2, blurb: "Flashy. Rare fish notice." },
-  { id: "glowgrub", name: "Glow Grub", cost: 7, pull: 1.1, night: 2.4, blurb: "Night fish follow the glow." },
+  { id: "spoon", name: "Copper Spoon", cost: 9, pull: 1.2, rare: 2.2, blurb: "Rare fish notice it." },
+  { id: "glowgrub", name: "Glow Grub", cost: 7, pull: 1.1, night: 2.4, blurb: "Night fish follow it." },
 ];
 
 export const GEAR = [
-  { id: "rod1", kind: "rod", name: "Willow Rod", cost: 0, power: 1.0, blurb: "Bends. Mostly in the right places." },
+  { id: "rod1", kind: "rod", name: "Willow Rod", cost: 0, power: 1.0, blurb: "Bends in the right places." },
   { id: "rod2", kind: "rod", name: "Ash Rod", cost: 220, power: 1.45, blurb: "Longer casts, faster reel." },
   { id: "rod3", kind: "rod", name: "Harbourmaster Rod", cost: 650, power: 2.0, blurb: "Landed the Tide Bull. Once." },
   { id: "line1", kind: "line", name: "Twine Line", cost: 0, strength: 1.0, blurb: "Snaps if you bully it." },
   { id: "line2", kind: "line", name: "Braided Line", cost: 160, strength: 1.6, blurb: "Forgives a hard reel." },
   { id: "line3", kind: "line", name: "Wire Leader", cost: 480, strength: 2.4, blurb: "For fish with opinions." },
-  { id: "lantern", kind: "tool", name: "Jetty Lantern", cost: 140, blurb: "Night bites come twice as fast." },
+  { id: "lantern", kind: "tool", name: "Jetty Lantern", cost: 140, blurb: "Night bites twice as fast." },
   { id: "basket", kind: "tool", name: "Big Basket", cost: 120, blurb: "Combo bonus pays double." },
+  { id: "gloves", kind: "tool", name: "Canvas Gloves", cost: 90, blurb: "Tension builds slower." },
+  { id: "thermos", kind: "tool", name: "Harbour Thermos", cost: 75, blurb: "Dawn/dusk bites faster." },
+  { id: "scales", kind: "tool", name: "Brass Scales", cost: 110, blurb: "Combo pays half again." },
 ];
 
 export function speciesById(id) {

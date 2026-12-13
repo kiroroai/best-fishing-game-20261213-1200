@@ -45,6 +45,7 @@ function landLure(state) {
   c.sink = 0;
   const bait = baitById(state.bait);
   let wait = (2.2 + state.rng() * 4.5) / bait.pull;
+  if (state.tools.thermos && (phaseOf(state.clock) === 0 || phaseOf(state.clock) === 3)) wait *= 0.72;
   if (phaseOf(state.clock) === 4 && !state.tools.lantern) wait *= 1.8;
   if (phaseOf(state.clock) === 4 && state.tools.lantern) wait *= 0.55;
   c.biteAt = state.time + wait;
@@ -214,7 +215,8 @@ function updateFight(state, dt) {
   const pull = s.fight * (0.7 + c.kg / 14);
   if (c.reeling) {
     c.dist -= dt * 18 * rodPower(state) / (0.6 + pull * 0.4);
-    c.tension += dt * (c.running > 0 ? 36 * pull : 8.5 * pull) / strength;
+    c.tension += dt * (c.running > 0 ? 36 * pull : 8.5 * pull) / strength
+      * (state.tools.gloves ? 0.8 : 1);
     if (state.rng() < dt * 14) sfx.reel();
   } else {
     c.tension -= dt * 40;
