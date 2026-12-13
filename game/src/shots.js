@@ -30,6 +30,14 @@ function stockLedger(state, catches, totals) {
   state.totalCaught = totals.totalCaught;
 }
 
+// The logbook only grows across the four scenes: each day adds the
+// species met since the last scene, best weights never shrink.
+function stockLog(state, seen) {
+  for (const [id, best] of Object.entries(seen)) {
+    state.log[id] = { count: 1 + Math.floor(best), best };
+  }
+}
+
 function hookScene(state, speciesId, kg, dist, tension) {
   const species = speciesById(speciesId);
   state.cast = {
@@ -51,8 +59,13 @@ export function stageShot(state, shot) {
     state.depth = 1;
     state.baitStock.worm = 17;
     stockLedger(state,
-      [["perch", 1.1], ["bream", 2.2], ["mullet", 1.5], ["seatrout", 3.4], ["garfish", 1.2]],
-      { earned: 617, coins: 548, combo: 3, bestCombo: 4, totalCaught: 14 });
+      [["perch", 1.1], ["dace", 0.6], ["mullet", 1.5], ["bream", 1.6],
+       ["anchovy", 0.5], ["garfish", 1.0], ["loach", 0.8], ["seatrout", 2.6]],
+      { earned: 612, coins: 548, combo: 3, bestCombo: 4, totalCaught: 17 });
+    stockLog(state, {
+      sprat: 0.4, mullet: 1.6, perch: 1.1, bream: 1.6, sole: 1.8,
+      dace: 0.6, anchovy: 0.5, seatrout: 2.6, garfish: 1.0, loach: 0.8,
+    });
     state.orders[0] = { species: "bass", name: "Harbour Bass", count: 2, got: 1, bonus: 122, done: false };
     state.orders[1] = { species: "seatrout", name: "Sea Trout", count: 2, got: 1, bonus: 104, done: false };
     hookScene(state, "bass", 4.8, 46, 58);
@@ -66,11 +79,18 @@ export function stageShot(state, shot) {
     state.depth = 0;
     state.unlocked.marsh = true;
     state.rod = "rod2";
+    state.tools.thermos = true;
     state.bait = "shrimp";
     state.baitStock.shrimp = 14;
     stockLedger(state,
-      [["rudd", 0.8], ["tench", 2.2], ["pikelet", 3.1]],
-      { earned: 1120, coins: 664, combo: 2, bestCombo: 5, totalCaught: 21 });
+      [["rudd", 0.8], ["dace", 0.6], ["tench", 1.9], ["loach", 0.9],
+       ["perch", 1.0], ["goby", 0.4], ["pikelet", 2.4]],
+      { earned: 1314, coins: 720, combo: 2, bestCombo: 5, totalCaught: 29 });
+    stockLog(state, {
+      sprat: 0.4, mullet: 1.6, perch: 1.1, bream: 1.6, sole: 1.8,
+      dace: 0.6, anchovy: 0.5, seatrout: 2.6, garfish: 1.0, loach: 0.9,
+      rudd: 0.8, tench: 1.9, pikelet: 2.4, goby: 0.4,
+    });
     state.orders[0] = { species: "tench", name: "Velvet Tench", count: 2, got: 1, bonus: 91, done: false };
     state.orders[1] = { species: "pikelet", name: "Reed Pike", count: 2, got: 1, bonus: 119, done: false };
     state.mode = "shop";
@@ -87,21 +107,22 @@ export function stageShot(state, shot) {
     state.rod = "rod2";
     state.line = "line2";
     state.tools.lantern = true;
+    state.tools.thermos = true;
+    state.tools.gloves = true;
     state.bait = "spoon";
     state.baitStock.spoon = 6;
     stockLedger(state,
-      [["perch", 1.2], ["seatrout", 4.1]],
-      { earned: 1560, coins: 402, combo: 1, bestCombo: 6, totalCaught: 29 });
+      [["perch", 1.2], ["anchovy", 0.7], ["dace", 0.7], ["loach", 1.0],
+       ["saury", 1.2], ["seatrout", 3.2]],
+      { earned: 1856, coins: 486, combo: 1, bestCombo: 6, totalCaught: 40 });
     state.orders[0] = { species: "bass", name: "Harbour Bass", count: 2, got: 0, bonus: 132, done: false };
     state.orders[1] = { species: "eel", name: "Lantern Eel", count: 2, got: 0, bonus: 99, done: false };
-    const seen = {
-      sprat: 0.4, mullet: 1.6, perch: 1.2, bream: 2.4, sole: 1.8, eel: 2.6,
-      garfish: 1.4, seatrout: 4.1, rudd: 0.9, tench: 2.2, pikelet: 4.6,
-      mackerel: 1.7, bass: 5.2, codling: 3.8, kingfisher: 0.7,
-    };
-    for (const [id, best] of Object.entries(seen)) {
-      state.log[id] = { count: 1 + Math.floor(best), best };
-    }
+    stockLog(state, {
+      sprat: 0.4, mullet: 1.6, perch: 1.2, bream: 1.6, sole: 1.8,
+      dace: 0.7, anchovy: 0.7, seatrout: 3.2, garfish: 1.0, loach: 1.0,
+      rudd: 0.8, tench: 1.9, pikelet: 2.4, goby: 0.4, saury: 1.2,
+      amberjack: 4.6, mackerel: 1.7, bass: 5.2, codling: 3.8, kingfisher: 0.7,
+    });
     state.mode = "log";
     state.cast = null;
   } else if (shot === "marsh-night" || shot === "dusk") {
@@ -118,11 +139,19 @@ export function stageShot(state, shot) {
     state.line = "line2";
     state.bait = "glowgrub";
     state.baitStock.glowgrub = 9;
-    stockLedger(state,
-      [["rudd", 0.7], ["tench", 1.9], ["pikelet", 3.8], ["eel", 2.4]],
-      { earned: 2215, coins: 884, combo: 4, bestCombo: 7, totalCaught: 37 });
     state.tools.lantern = true;
     state.tools.basket = true;
+    stockLedger(state,
+      [["rudd", 0.7], ["dace", 0.6], ["tench", 1.4], ["loach", 0.8],
+       ["perch", 1.1], ["goby", 0.4], ["eel", 1.6]],
+      { earned: 2379, coins: 884, combo: 4, bestCombo: 7, totalCaught: 51 });
+    stockLog(state, {
+      sprat: 0.4, mullet: 1.6, perch: 1.2, bream: 1.6, sole: 1.8,
+      dace: 0.7, anchovy: 0.7, seatrout: 3.2, garfish: 1.0, loach: 1.0,
+      rudd: 0.8, tench: 1.9, pikelet: 2.4, goby: 0.4, saury: 1.2,
+      amberjack: 4.6, mackerel: 1.7, bass: 5.2, codling: 3.8, kingfisher: 0.7,
+      eel: 1.6, moonfish: 2.8,
+    });
     state.orders[0] = { species: "koi", name: "Paper Koi", count: 1, got: 0, bonus: 133, done: false };
     state.orders[1] = { species: "catfish", name: "Mud Catfish", count: 2, got: 0, bonus: 97, done: false };
     hookScene(state, "reedmother", 11.4, 52, 64);

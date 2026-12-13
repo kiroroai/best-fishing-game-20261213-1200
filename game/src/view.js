@@ -229,8 +229,9 @@ export function drawLedgerRail(ctx, state) {
   ctx.fillStyle = TEAL;
   font(ctx, 800, 14.5);
   const bait = baitById(state.bait);
+  const baitShort = { worm: "Worm", shrimp: "Shrimp", spoon: "Spoon", glowgrub: "Glow Grub" }[bait.id];
   ctx.fillText(phase + " " + clockLabel(state.clock) + " · tide " + (tideIn(state) ? "in" : "out")
-    + " · " + DEPTHS[state.depth] + " · " + bait.name + " x" + state.baitStock[state.bait], RAIL_X + 30, 104);
+    + " · " + DEPTHS[state.depth] + " · " + baitShort + " x" + state.baitStock[state.bait], RAIL_X + 30, 104);
 
   const rows = state.ledger.slice(-8);
   if (rows.length === 0) {
@@ -534,7 +535,7 @@ export function drawShop(ctx, state) {
       ctx.fillStyle = "#ffffff";
       font(ctx, 900, 12.5);
       ctx.textAlign = "center";
-      ctx.fillText(row.kind === "spot" ? "OPEN" : "OWNED", -17, 10);
+      ctx.fillText(row.kind === "spot" ? "OPEN" : "OWNED", 26, 10);
       ctx.restore();
       ctx.textAlign = "left";
     } else if (row.superseded) {

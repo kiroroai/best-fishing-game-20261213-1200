@@ -5,12 +5,14 @@
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/kiroroai/best-fishing-game-20261213-1200/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
 
 Seven days of fishing to pay back the jetty loan: 2,400 coins, or the
-harbourmaster takes the jetty back.
+harbourmaster takes the jetty back. 30 species, 3 spots, 3 depths,
+5 phases a day, market orders, and a harbour shop with 17 rows of
+rods, line, tools, water and bait.
 
 ![Dawn on the jetty, a harbour bass on the line, the market ledger at right](screenshots/1-cover.jpg)
 
 You keep a jetty on a tidal estuary. Each day runs dawn to night in
-five phases with the tide turning twice, and 23 original species bite
+five phases with the tide turning twice, and 30 original species bite
 at three depths (surface, midwater, deep), in three spots (the jetty,
 the reed marsh, the deep channel), at their own hours and on their
 own baits. One legend haunts each spot.
@@ -31,8 +33,11 @@ own baits. One legend haunts each spot.
   Market orders ask for named fish before dusk and pay a bonus.
 - The harbour shop sells rods and line that change the fight, baits
   that change the odds, a lantern for night fishing, a bigger basket,
-  and the keys to the marsh and the channel.
-- The logbook tracks all 23 species and your best of each. Sleep
+  canvas gloves that soften tension, a thermos for dawn and dusk,
+  brass scales that fatten the combo, and the keys to the marsh and
+  the channel.
+- The logbook tracks all 30 species, their rarity and depth, and your
+  best of each. Sleep
   ends the day with a summary. Day seven settles the loan, one way
   or the other.
 
