@@ -127,7 +127,9 @@ function frame(now) {
   state.buttons = [];
   drawScene(ctx, state);
   drawLedgerRail(ctx, state);
-  drawHud(ctx, state);
+  // The shop and logbook panels sit over the top bar; hiding the HUD
+  // while either is open keeps its text from reading as clipped.
+  if (state.mode !== "shop" && state.mode !== "log") drawHud(ctx, state);
   if (state.mode === "play") {
     drawBaitHint(ctx, state);
     drawControls(ctx, state);

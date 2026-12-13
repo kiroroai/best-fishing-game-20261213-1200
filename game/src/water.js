@@ -25,6 +25,7 @@ export function drawScene(ctx, state) {
   drawLineAndCatch(ctx, state);
   drawForegroundReeds(ctx, state);
   drawParticles(ctx, state);
+  drawDepthLabels(ctx, state);
 }
 
 function drawSky(ctx, state, sky) {
@@ -281,31 +282,41 @@ function drawWater(ctx, state, sky) {
       ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill();
     }
   }
-  // Depth bands the lure can be fished at. The active one gets a
-  // solid amber marker big enough to read at thumbnail size.
-  ctx.textAlign = "left";
+}
+
+// Depth bands the lure can be fished at, drawn last so no fish, reed
+// or splash can cross the words out. Every label sits in the same
+// fixed gutter at the water's right edge, on a dark pill that reads
+// against bright water and night water alike; the active depth gets
+// the amber edge, the arrow, and the brighter word.
+function drawDepthLabels(ctx, state) {
   const labels = ["surface", "midwater", "deep"];
+  const pillX = SCENE_W - 112, pillW = 100, pillH = 28;
+  ctx.textAlign = "center";
   for (let d = 0; d < 3; d++) {
     const y = WATER_Y + 46 + d * 92;
-    if (state.depth === d && state.mode === "play") {
+    const active = state.depth === d && state.mode === "play";
+    if (active) {
       ctx.fillStyle = "#f2a541";
       ctx.beginPath();
-      ctx.moveTo(SCENE_W - 218, y - 9); ctx.lineTo(SCENE_W - 200, y); ctx.lineTo(SCENE_W - 218, y + 9);
+      ctx.moveTo(pillX - 18, y - 9); ctx.lineTo(pillX - 2, y); ctx.lineTo(pillX - 18, y + 9);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "rgba(16,34,46,0.88)";
-      ctx.fillRect(SCENE_W - 196, y - 15, 96, 30);
-      ctx.strokeStyle = "#f2a541";
-      ctx.lineWidth = 2.4;
-      ctx.strokeRect(SCENE_W - 196, y - 15, 96, 30);
-      ctx.fillStyle = "#ffd166";
-      ctx.font = "800 17px Trebuchet MS, Verdana, sans-serif";
-      ctx.fillText(labels[d], SCENE_W - 186, y + 6);
-    } else {
-      ctx.fillStyle = "rgba(247,236,210,0.55)";
-      ctx.font = "600 13px Trebuchet MS, Verdana, sans-serif";
-      ctx.fillText(labels[d], SCENE_W - 184, y);
     }
+    ctx.fillStyle = active ? "rgba(16,34,46,0.94)" : "rgba(16,34,46,0.78)";
+    ctx.strokeStyle = active ? "#f2a541" : "rgba(247,236,210,0.45)";
+    ctx.lineWidth = active ? 2.6 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(pillX + pillH / 2, y - pillH / 2);
+    ctx.arcTo(pillX + pillW, y - pillH / 2, pillX + pillW, y + pillH / 2, pillH / 2);
+    ctx.arcTo(pillX + pillW, y + pillH / 2, pillX, y + pillH / 2, pillH / 2);
+    ctx.arcTo(pillX, y + pillH / 2, pillX, y - pillH / 2, pillH / 2);
+    ctx.arcTo(pillX, y - pillH / 2, pillX + pillW, y - pillH / 2, pillH / 2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = active ? "#ffd166" : "#f7ecd2";
+    ctx.font = (active ? "800 16px" : "700 14.5px") + " Trebuchet MS, Verdana, sans-serif";
+    ctx.fillText(labels[d], pillX + pillW / 2, y + 5.5);
   }
+  ctx.textAlign = "left";
 }
 
 // Dark fish shapes under the surface, plus rocks and a reed fringe
@@ -833,21 +844,38 @@ function drawLineAndCatch(ctx, state) {
   }
 }
 
-// The crown of water where the fish breaks out: white spikes and
-// droplets, sized to the fish so a legend throws a bigger crown.
+// The crown of water where the fish breaks out: rounded droplets
+// thrown up in an arc over a foam collar, sized to the fish so a
+// legend throws a bigger crown. No spikes: a row of white triangles
+// under the fish reads as teeth, not water.
 function drawSplashCrown(ctx, x, y, len, time) {
   const w = len * 0.52;
-  ctx.fillStyle = "rgba(240,248,244,0.94)";
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8 - 0.5;
-    const bx = x + t * w * 1.9;
-    const h = (22 + Math.cos(t * Math.PI) * 36) * (0.72 + len / 340)
-      + Math.sin(time * 9 + i * 2.1) * 4;
+  // Foam collar where the body leaves the water.
+  ctx.fillStyle = "rgba(240,248,244,0.88)";
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10 - 0.5;
+    const bx = x + t * w * 2.05;
+    const rx = (15 - Math.abs(t) * 12) * (0.72 + len / 420);
     ctx.beginPath();
-    ctx.moveTo(bx - 13, y);
-    ctx.quadraticCurveTo(bx - 3, y - h * 0.7, bx + t * 40, y - h);
-    ctx.quadraticCurveTo(bx + 7, y - h * 0.62, bx + 14, y);
-    ctx.closePath(); ctx.fill();
+    ctx.ellipse(bx, y + 2 + Math.sin(time * 7 + i * 1.9) * 1.6, rx, rx * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Droplets on the arc: fat ellipses leaning outward, each capped
+  // by a round bead, tallest over the middle of the fish.
+  for (let i = 0; i < 13; i++) {
+    const t = i / 12 - 0.5;
+    const bx = x + t * w * 1.95;
+    const h = (20 + Math.cos(t * Math.PI) * 40) * (0.72 + len / 340)
+      + Math.sin(time * 9 + i * 2.1) * 4;
+    const r = (7.5 - Math.abs(t) * 5) * (0.8 + len / 520);
+    ctx.fillStyle = "rgba(240,248,244,0.82)";
+    ctx.beginPath();
+    ctx.ellipse(bx + t * 16, y - h * 0.46, r, h * 0.5, t * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(246,251,248,0.95)";
+    ctx.beginPath();
+    ctx.arc(bx + t * 34, y - h, r * 0.72, 0, Math.PI * 2);
+    ctx.fill();
   }
   for (let i = 0; i < 16; i++) {
     const t = i / 15 - 0.5;

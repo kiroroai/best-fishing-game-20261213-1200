@@ -280,7 +280,7 @@ export function drawLedgerRail(ctx, state) {
   let oy = 492;
   ctx.fillStyle = TEAL;
   font(ctx, 800, 19, "Georgia, serif");
-  ctx.fillText("Market orders, due by dusk", RAIL_X + 20, oy);
+  ctx.fillText(phase === "night" ? "Market orders, due tomorrow" : "Market orders, due by dusk", RAIL_X + 20, oy);
   const nextOrder = state.orders.find((o) => !o.done);
   for (const order of state.orders) {
     oy += 31;
@@ -492,7 +492,7 @@ function drawShopIcon(ctx, row, cx, cy) {
 }
 
 export function drawShop(ctx, state) {
-  panel(ctx, 64, 32, 808, 656);
+  panel(ctx, 64, 32, 808, 656, true);
   panelHeader(ctx, 64, 32, 808, "Harbour shop",
     "Gear changes the fight, not just the shelf. Esc or S to leave.", ["bream", "perch"]);
   drawCoin(ctx, 408, 66);
@@ -553,7 +553,7 @@ export function drawShop(ctx, state) {
 }
 
 export function drawLogbook(ctx, state) {
-  panel(ctx, 48, 40, 840, 640);
+  panel(ctx, 48, 40, 840, 640, true);
   const caughtCount = SPECIES.filter((s) => state.log[s.id]).length;
   panelHeader(ctx, 48, 40, 840, "Logbook",
     caughtCount + " / " + SPECIES.length + " species · best of each you have landed. Esc or L to leave.",
@@ -674,9 +674,12 @@ export function drawTitle(ctx, state) {
   ctx.textAlign = "left";
 }
 
-function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = "rgba(12,29,40,0.45)";
-  ctx.fillRect(0, 0, SCENE_W, 720);
+function panel(ctx, x, y, w, h, modal) {
+  // Shop and logbook are full modals: one dark scrim over the whole
+  // frame, ledger rail included, so no half-covered HUD or button
+  // text peeks out from behind the panel edge.
+  ctx.fillStyle = modal ? "rgba(10,24,34,0.64)" : "rgba(12,29,40,0.45)";
+  ctx.fillRect(0, 0, modal ? 1280 : SCENE_W, 720);
   ctx.fillStyle = PAPER;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 3.4;
