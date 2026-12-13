@@ -29,6 +29,7 @@ export function button(state, ctx, id, x, y, w, h, label, opts) {
   ctx.textBaseline = "middle";
   ctx.fillText(label, x + w / 2, y + h / 2 + 1);
   ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
 }
 
 export function roundRect(ctx, x, y, w, h, r) {
@@ -271,19 +272,20 @@ export function drawControls(ctx, state) {
   let x = 12;
   for (const spot of SPOTS) {
     const locked = !state.unlocked[spot.id];
+    const short = { jetty: "Jetty", marsh: "Marsh", channel: "Channel" }[spot.id];
     button(state, ctx, "spot", x, 668, 102, 40,
-      locked ? spot.name + " " + spot.unlock + "c" : spot.name,
-      { active: state.spot === spot.id, data: spot.id, size: 13.5, fill: locked ? "#d8cfb8" : undefined });
+      locked ? short + " " + spot.unlock + "c" : short,
+      { active: state.spot === spot.id, data: spot.id, size: 14.5, fill: locked ? "#d8cfb8" : undefined });
     x += 108;
   }
-  button(state, ctx, "depth", x, 668, 124, 40, "Depth: " + DEPTHS[state.depth], { size: 14.5, active: true });
-  x += 130;
+  button(state, ctx, "depth", x, 668, 116, 40, "Depth: " + DEPTHS[state.depth], { size: 13.5, active: true });
+  x += 122;
   const bait = baitById(state.bait);
-  button(state, ctx, "bait", x, 668, 128, 40, bait.name + " x" + state.baitStock[state.bait], { size: 14.5 });
-  x += 134;
-  button(state, ctx, "shop", x, 668, 66, 40, "Shop", { size: 15, bold: true });
-  x += 72;
-  button(state, ctx, "log", x, 668, 84, 40, "Logbook", { size: 15, bold: true });
+  button(state, ctx, "bait", x, 668, 120, 40, bait.name + " x" + state.baitStock[state.bait], { size: 14 });
+  x += 126;
+  button(state, ctx, "shop", x, 668, 62, 40, "Shop", { size: 15, bold: true });
+  x += 68;
+  button(state, ctx, "log", x, 668, 80, 40, "Logbook", { size: 14.5, bold: true });
   const c = state.cast;
   const label = !c ? "HOLD TO CAST" : c.stage === "charge" ? "RELEASE!" : c.stage === "bite" ? "STRIKE!" : c.stage === "fight" ? "HOLD TO REEL" : "WAITING...";
   button(state, ctx, "action", SCENE_W - 196, 662, 182, 50, label,

@@ -332,7 +332,7 @@ function drawLineAndCatch(ctx, state) {
     }
   } else if (c.stage === "fight") {
     const size = 96 + Math.min(c.kg, 16) * 10;
-    const angle = -0.5 + Math.sin(state.time * 7) * 0.22;
+    const angle = -0.34 + Math.sin(state.time * 7) * 0.18;
     drawFish(ctx, c.species, end.x, end.y, size * c.species.len, angle, true);
     ctx.strokeStyle = "rgba(232,243,236,0.85)";
     ctx.lineWidth = 3;

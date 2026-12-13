@@ -33,7 +33,7 @@ if (existsSync(join(here, "screenshots"))) {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, "dossier.json"), dossier);
-  console.log("dossier.json written:", dossier.length, "bytes");
+  console.log("Lowtide Ledger handed in: dossier.json", dossier.length, "bytes");
 } catch (err) {
   if (err instanceof DossierError) {
     console.error("buildDossier refused this entry:", err.message);

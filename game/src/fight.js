@@ -113,7 +113,7 @@ function hookFish(state) {
   c.stage = "fight";
   c.species = s;
   c.kg = rollWeight(state.rng, s);
-  c.dist = 62 + state.rng() * 30;          // metres of line out, scaled
+  c.dist = 54 + state.rng() * 26;          // metres of line out, scaled
   c.tension = 34;
   c.runAt = state.time + 1.1 + state.rng() * 1.6;
   c.running = 0;
@@ -213,13 +213,13 @@ function updateFight(state, dt) {
   const strength = lineStrength(state);
   const pull = s.fight * (0.7 + c.kg / 14);
   if (c.reeling) {
-    c.dist -= dt * 13 * rodPower(state) / (0.6 + pull * 0.45);
-    c.tension += dt * (c.running > 0 ? 46 * pull : 13 * pull) / strength;
+    c.dist -= dt * 18 * rodPower(state) / (0.6 + pull * 0.4);
+    c.tension += dt * (c.running > 0 ? 36 * pull : 8.5 * pull) / strength;
     if (state.rng() < dt * 14) sfx.reel();
   } else {
-    c.tension -= dt * 30;
-    if (c.running > 0) c.dist += dt * 7 * pull;
-    else c.dist += dt * 1.1;
+    c.tension -= dt * 40;
+    if (c.running > 0) c.dist += dt * 5 * pull;
+    else c.dist += dt * 0.5;
   }
   if (c.running > 0 && !c.reeling) c.tension += dt * 7 * pull / strength;
   c.tension = Math.max(4, c.tension);

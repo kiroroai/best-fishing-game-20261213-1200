@@ -159,7 +159,7 @@ export function shopRows(state) {
     rows.push({ kind: "spot", item: spot, name: "Open " + spot.name, cost: spot.unlock, blurb: spot.blurb, owned: !!state.unlocked[spot.id] });
   }
   for (const bait of BAITS) {
-    rows.push({ kind: "bait", item: bait, name: bait.name + " x10", cost: bait.cost * 10, blurb: bait.blurb + " Stock " + state.baitStock[bait.id] + ".", owned: false });
+    rows.push({ kind: "bait", item: bait, name: bait.name + " x10", cost: bait.cost * 10, blurb: bait.blurb + " Have " + state.baitStock[bait.id] + ".", owned: false });
   }
   return rows;
 }
