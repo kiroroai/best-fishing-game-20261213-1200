@@ -49,7 +49,7 @@ export const JUNK = [
 
 export const BAITS = [
   { id: "worm", name: "Worm", cost: 1, pull: 1.0, blurb: "Reliable. Everything eats worm." },
-  { id: "shrimp", name: "Shrimp", cost: 4, pull: 1.5, blurb: "Bites come half again faster." },
+  { id: "shrimp", name: "Shrimp", cost: 4, pull: 1.5, blurb: "Bites half again faster." },
   { id: "spoon", name: "Copper Spoon", cost: 9, pull: 1.2, rare: 2.2, blurb: "Flashy. Rare fish notice." },
   { id: "glowgrub", name: "Glow Grub", cost: 7, pull: 1.1, night: 2.4, blurb: "Night fish follow the glow." },
 ];

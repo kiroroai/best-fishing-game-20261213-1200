@@ -119,21 +119,91 @@ function drawWater(ctx, state, sky) {
     }
     ctx.stroke();
   }
-  // Depth bands the lure can be fished at, faintly ruled.
-  ctx.fillStyle = "rgba(247,236,210,0.55)";
-  ctx.font = "600 13px Trebuchet MS, Verdana, sans-serif";
+  // The water darkens with depth, and it is not empty: silhouettes
+  // cruise at the three fishing depths, one big shape down deep.
+  const shade = ctx.createLinearGradient(0, WATER_Y, 0, 720);
+  shade.addColorStop(0, "rgba(4,26,34,0)");
+  shade.addColorStop(1, "rgba(4,26,34,0.42)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, WATER_Y, SCENE_W, 720 - WATER_Y);
+  drawUnderwaterLife(ctx, state);
+  // Depth bands the lure can be fished at. The active one gets a
+  // solid amber marker big enough to read at thumbnail size.
   ctx.textAlign = "left";
   const labels = ["surface", "midwater", "deep"];
   for (let d = 0; d < 3; d++) {
     const y = WATER_Y + 46 + d * 92;
-    ctx.fillText(labels[d], SCENE_W - 92, y);
     if (state.depth === d && state.mode === "play") {
       ctx.fillStyle = "#f2a541";
       ctx.beginPath();
-      ctx.moveTo(SCENE_W - 108, y - 5); ctx.lineTo(SCENE_W - 98, y); ctx.lineTo(SCENE_W - 108, y + 5);
+      ctx.moveTo(SCENE_W - 126, y - 9); ctx.lineTo(SCENE_W - 108, y); ctx.lineTo(SCENE_W - 126, y + 9);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "rgba(247,236,210,0.55)";
+      ctx.fillStyle = "rgba(16,34,46,0.88)";
+      ctx.fillRect(SCENE_W - 104, y - 15, 96, 30);
+      ctx.strokeStyle = "#f2a541";
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(SCENE_W - 104, y - 15, 96, 30);
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "800 17px Trebuchet MS, Verdana, sans-serif";
+      ctx.fillText(labels[d], SCENE_W - 94, y + 6);
+    } else {
+      ctx.fillStyle = "rgba(247,236,210,0.5)";
+      ctx.font = "600 13px Trebuchet MS, Verdana, sans-serif";
+      ctx.fillText(labels[d], SCENE_W - 92, y);
     }
+  }
+}
+
+// Dark fish shapes under the surface, plus rocks and a reed fringe
+// at the far bank, so the water reads inhabited before a cast lands.
+function drawUnderwaterLife(ctx, state) {
+  const cruisers = [
+    // x, y, length, facing, alpha: surface pair, midwater pair, deep pair
+    [700, WATER_Y + 62, 58, 1, 0.34],
+    [452, WATER_Y + 104, 84, -1, 0.42],
+    [792, WATER_Y + 142, 66, 1, 0.4],
+    [402, WATER_Y + 196, 112, 1, 0.5],
+    [858, WATER_Y + 222, 80, -1, 0.46],
+    [606, WATER_Y + 272, 198, 1, 0.6],
+  ];
+  for (let i = 0; i < cruisers.length; i++) {
+    const [x, y, len, facing, alpha] = cruisers[i];
+    const drift = Math.sin(state.time * 0.35 + i * 1.9) * 9;
+    ctx.save();
+    ctx.translate(x + drift, y + Math.sin(state.time * 0.8 + i * 2.4) * 3);
+    ctx.scale(facing, 1);
+    ctx.fillStyle = "rgba(6,36,46," + alpha + ")";
+    const L = len, H = len * 0.38;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.42, 0);
+    ctx.lineTo(-L * 0.66, -H * 0.6);
+    ctx.quadraticCurveTo(-L * 0.54, 0, -L * 0.66, H * 0.6);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.46, 0);
+    ctx.quadraticCurveTo(-L * 0.08, -H * 0.58, L * 0.34, -H * 0.32);
+    ctx.quadraticCurveTo(L * 0.54, -H * 0.06, L * 0.54, 0);
+    ctx.quadraticCurveTo(L * 0.54, H * 0.14, L * 0.3, H * 0.36);
+    ctx.quadraticCurveTo(-L * 0.12, H * 0.56, -L * 0.46, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // Rocks on the bottom and reeds at the far edge.
+  ctx.fillStyle = "rgba(8,36,44,0.66)";
+  for (const [x, y, rx, ry] of [[884, 646, 74, 27], [428, 652, 58, 21], [118, 648, 66, 24]]) {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, 0); ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(38,66,44,0.8)";
+  ctx.lineWidth = 4.4;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 7; i++) {
+    const x = 884 + i * 8;
+    const h = 74 + ((i * 53) % 62);
+    const sway = Math.sin(state.time * 1.2 + i * 1.4) * 5;
+    ctx.beginPath();
+    ctx.moveTo(x, WATER_Y + 58);
+    ctx.quadraticCurveTo(x + sway * 0.4, WATER_Y + 58 - h * 0.6, x + sway, WATER_Y + 58 - h);
+    ctx.stroke();
   }
 }
 
@@ -287,19 +357,44 @@ function drawAngler(ctx, state) {
   ctx.beginPath(); ctx.arc(grip.x - 8, grip.y + 22, 4.5, 0, Math.PI * 2); ctx.fill();
 }
 
+// How big the hooked fish draws: heavy fish fill the frame, because
+// the fight is the cover. Capped so a legend stays inside the scene.
+function fightFishLength(c) {
+  return Math.min((96 + Math.min(c.kg, 16) * 10) * c.species.len * 1.36, 332);
+}
+
 function drawLineAndCatch(ctx, state) {
   const c = state.cast;
   const end = lineEnd(state);
   const tip = state.rodTipNow || ROD_TIP;
   if (end) {
     const taut = c && (c.stage === "fight" || c.stage === "bite");
-    ctx.strokeStyle = taut ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.65)";
-    ctx.lineWidth = taut ? 2.6 : 1.8;
-    ctx.beginPath();
-    ctx.moveTo(tip.x, tip.y);
-    if (taut) ctx.lineTo(end.x, end.y);
-    else ctx.quadraticCurveTo((tip.x + end.x) / 2, Math.max(tip.y, end.y) + 26, end.x, end.y);
-    ctx.stroke();
+    // The line ends at the fish's mouth, not its middle, and a taut
+    // line is drawn dark and thick so it reads against sky and water.
+    let target = end;
+    if (c && c.stage === "fight") {
+      const len = fightFishLength(c);
+      const angle = -0.34 + Math.sin(state.time * 7) * 0.18;
+      target = {
+        x: end.x - len * 0.52 * Math.cos(angle),
+        y: end.y - len * 0.52 * Math.sin(angle),
+      };
+    }
+    if (taut) {
+      ctx.strokeStyle = "rgba(247,236,210,0.8)";
+      ctx.lineWidth = 6.4;
+      ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(target.x, target.y); ctx.stroke();
+      ctx.strokeStyle = "#16232a";
+      ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(target.x, target.y); ctx.stroke();
+    } else {
+      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(tip.x, tip.y);
+      ctx.quadraticCurveTo((tip.x + end.x) / 2, Math.max(tip.y, end.y) + 26, end.x, end.y);
+      ctx.stroke();
+    }
   }
   if (!c) return;
   if (c.stage === "fly") {
@@ -331,25 +426,96 @@ function drawLineAndCatch(ctx, state) {
       ctx.fillText("STRIKE!", end.x, WATER_Y - 18);
     }
   } else if (c.stage === "fight") {
-    const size = 96 + Math.min(c.kg, 16) * 10;
+    const len = fightFishLength(c);
     const angle = -0.34 + Math.sin(state.time * 7) * 0.18;
-    drawFish(ctx, c.species, end.x, end.y, size * c.species.len, angle, true);
+    drawSplashCrown(ctx, end.x - len * 0.18, WATER_Y + 10, len, state.time);
+    drawFish(ctx, c.species, end.x, end.y, len, angle, true,
+      { outline: true, brightBelly: true });
     ctx.strokeStyle = "rgba(232,243,236,0.85)";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.4;
     ctx.beginPath();
-    ctx.ellipse(end.x, WATER_Y + 12, size * 0.62, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(end.x, WATER_Y + 12, len * 0.58, 12, 0, 0, Math.PI * 2);
     ctx.stroke();
+    drawWeightCallout(ctx, c, end, len);
   }
 }
 
+// The crown of water where the fish breaks out: white spikes and
+// droplets, sized to the fish so a legend throws a bigger crown.
+function drawSplashCrown(ctx, x, y, len, time) {
+  const w = len * 0.52;
+  ctx.fillStyle = "rgba(240,248,244,0.94)";
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8 - 0.5;
+    const bx = x + t * w * 1.9;
+    const h = (22 + Math.cos(t * Math.PI) * 36) * (0.72 + len / 340)
+      + Math.sin(time * 9 + i * 2.1) * 4;
+    ctx.beginPath();
+    ctx.moveTo(bx - 13, y);
+    ctx.quadraticCurveTo(bx - 3, y - h * 0.7, bx + t * 40, y - h);
+    ctx.quadraticCurveTo(bx + 7, y - h * 0.62, bx + 14, y);
+    ctx.closePath(); ctx.fill();
+  }
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15 - 0.5;
+    const dx = x + t * w * 2.3 + Math.sin(i * 7.3) * 12;
+    const dy = y - (18 + Math.cos(t * Math.PI) * 74) * (0.7 + len / 360)
+      - ((i * 37) % 26);
+    ctx.beginPath();
+    ctx.arc(dx, dy, 2.6 + ((i * 29) % 4), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// The weight, set big beside the fish: the number the fight is about.
+function drawWeightCallout(ctx, c, end, len) {
+  const label = c.kg.toFixed(1) + " kg!";
+  ctx.font = "900 40px Georgia, serif";
+  const w = ctx.measureText(label).width + 40;
+  const x = Math.min(end.x + len * 0.3, SCENE_W - w - 14);
+  const y = Math.max(end.y - len * 0.52, 178);
+  ctx.save();
+  ctx.translate(x + w / 2, y + 27);
+  ctx.rotate(-0.045);
+  ctx.fillStyle = "rgba(16,34,46,0.94)";
+  ctx.strokeStyle = "#f2a541";
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(-w / 2 + 10, -27);
+  ctx.arcTo(w / 2, -27, w / 2, 27, 10);
+  ctx.arcTo(w / 2, 27, -w / 2, 27, 10);
+  ctx.arcTo(-w / 2, 27, -w / 2, -27, 10);
+  ctx.arcTo(-w / 2, -27, w / 2, -27, 10);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffd166";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 0, 3);
+  ctx.restore();
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+}
+
 // One fish, drawn from its species colours and pattern. flip faces left,
-// toward the angler who is about to ruin its afternoon.
-export function drawFish(ctx, species, x, y, length, angle, flip) {
+// toward the angler who is about to ruin its afternoon. opts: outline
+// and brightBelly for the fight frame, scaleY to squash a fish into a
+// logbook card without shrinking its length away.
+export function drawFish(ctx, species, x, y, length, angle, flip, opts) {
+  const o = opts || {};
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle || 0);
-  if (flip) ctx.scale(-1, 1);
+  ctx.scale(flip ? -1 : 1, o.scaleY || 1);
   const L = length, H = length * 0.42;
+  const bodyPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.46, 0);
+    ctx.quadraticCurveTo(-L * 0.1, -H * 0.58, L * 0.34, -H * 0.34);
+    ctx.quadraticCurveTo(L * 0.54, -H * 0.08, L * 0.54, 0);
+    ctx.quadraticCurveTo(L * 0.54, H * 0.14, L * 0.3, H * 0.36);
+    ctx.quadraticCurveTo(-L * 0.12, H * 0.56, -L * 0.46, 0);
+    ctx.closePath();
+  };
   // Tail.
   ctx.fillStyle = species.body;
   ctx.beginPath();
@@ -357,23 +523,30 @@ export function drawFish(ctx, species, x, y, length, angle, flip) {
   ctx.lineTo(-L * 0.68, -H * 0.62);
   ctx.quadraticCurveTo(-L * 0.56, 0, -L * 0.68, H * 0.62);
   ctx.closePath(); ctx.fill();
+  if (o.outline) {
+    ctx.strokeStyle = "#16232a";
+    ctx.lineWidth = Math.max(3, L * 0.026);
+    ctx.lineJoin = "round";
+    ctx.stroke();
+  }
   // Body.
   const g = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
   g.addColorStop(0, species.body);
-  g.addColorStop(0.72, species.body);
-  g.addColorStop(1, species.belly);
+  g.addColorStop(o.brightBelly ? 0.52 : 0.72, species.body);
+  g.addColorStop(o.brightBelly ? 0.84 : 1, species.belly);
+  if (o.brightBelly) g.addColorStop(1, "#fff8e2");
   ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.moveTo(-L * 0.46, 0);
-  ctx.quadraticCurveTo(-L * 0.1, -H * 0.58, L * 0.34, -H * 0.34);
-  ctx.quadraticCurveTo(L * 0.54, -H * 0.08, L * 0.54, 0);
-  ctx.quadraticCurveTo(L * 0.54, H * 0.14, L * 0.3, H * 0.36);
-  ctx.quadraticCurveTo(-L * 0.12, H * 0.56, -L * 0.46, 0);
-  ctx.closePath(); ctx.fill();
+  bodyPath(); ctx.fill();
   ctx.save();
-  ctx.clip();
+  bodyPath(); ctx.clip();
   drawPattern(ctx, species, L, H);
   ctx.restore();
+  if (o.outline) {
+    ctx.strokeStyle = "#16232a";
+    ctx.lineWidth = Math.max(3.4, L * 0.03);
+    ctx.lineJoin = "round";
+    bodyPath(); ctx.stroke();
+  }
   // Dorsal and side fins.
   ctx.fillStyle = species.body;
   ctx.globalAlpha = 0.85;

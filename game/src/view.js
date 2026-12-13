@@ -61,9 +61,18 @@ export function drawHud(ctx, state) {
   drawBasketIcon(ctx, 792, 32);
   ctx.fillText(state.dayCaught + " caught", 816, 42);
   if (state.combo > 1 && state.mode === "play") {
-    ctx.fillStyle = CORAL;
-    font(ctx, 900, 24);
-    ctx.fillText("COMBO x" + state.combo, 18, 96);
+    // A dark pill, because coral text on an orange dawn sky vanishes.
+    const label = "COMBO x" + state.combo;
+    font(ctx, 900, 27);
+    const w = ctx.measureText(label).width + 36;
+    ctx.fillStyle = "rgba(16,34,46,0.94)";
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 2.6;
+    roundRect(ctx, 14, 76, w, 44, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.textAlign = "center";
+    ctx.fillText(label, 14 + w / 2, 108);
+    ctx.textAlign = "left";
   }
   drawTension(ctx, state);
   drawCharge(ctx, state);
@@ -265,7 +274,8 @@ export function drawLedgerRail(ctx, state) {
   ctx.fillText(state.earned >= LOAN ? "Paid. The jetty is yours." : left + (left === 1 ? " day" : " days") + " left after today", RAIL_X + 20, ly + 58);
 }
 
-// Bottom control strip: spots, depth, bait, and the big action button.
+// Bottom control strip: spots, depth, bait, then the action button
+// set far bigger than the rest, because it is the game.
 export function drawControls(ctx, state) {
   ctx.fillStyle = "rgba(16,34,46,0.92)";
   ctx.fillRect(0, 656, SCENE_W, 64);
@@ -273,23 +283,25 @@ export function drawControls(ctx, state) {
   for (const spot of SPOTS) {
     const locked = !state.unlocked[spot.id];
     const short = { jetty: "Jetty", marsh: "Marsh", channel: "Channel" }[spot.id];
-    button(state, ctx, "spot", x, 668, 102, 40,
+    button(state, ctx, "spot", x, 668, 98, 40,
       locked ? short + " " + spot.unlock + "c" : short,
-      { active: state.spot === spot.id, data: spot.id, size: 14.5, fill: locked ? "#d8cfb8" : undefined });
-    x += 108;
+      { active: state.spot === spot.id, data: spot.id, size: 13, fill: locked ? "#d8cfb8" : undefined });
+    x += 102;
   }
-  button(state, ctx, "depth", x, 668, 116, 40, "Depth: " + DEPTHS[state.depth], { size: 13.5, active: true });
-  x += 122;
+  const depthName = DEPTHS[state.depth];
+  button(state, ctx, "depth", x, 668, 106, 40,
+    depthName.charAt(0).toUpperCase() + depthName.slice(1), { size: 15, active: true });
+  x += 112;
   const bait = baitById(state.bait);
-  button(state, ctx, "bait", x, 668, 120, 40, bait.name + " x" + state.baitStock[state.bait], { size: 14 });
-  x += 126;
-  button(state, ctx, "shop", x, 668, 62, 40, "Shop", { size: 15, bold: true });
-  x += 68;
-  button(state, ctx, "log", x, 668, 80, 40, "Logbook", { size: 14.5, bold: true });
+  button(state, ctx, "bait", x, 668, 110, 40, bait.name + " x" + state.baitStock[state.bait], { size: 13.5 });
+  x += 116;
+  button(state, ctx, "shop", x, 668, 58, 40, "Shop", { size: 15, bold: true });
+  x += 64;
+  button(state, ctx, "log", x, 668, 52, 40, "Log", { size: 15, bold: true });
   const c = state.cast;
   const label = !c ? "HOLD TO CAST" : c.stage === "charge" ? "RELEASE!" : c.stage === "bite" ? "STRIKE!" : c.stage === "fight" ? "HOLD TO REEL" : "WAITING...";
-  button(state, ctx, "action", SCENE_W - 196, 662, 182, 50, label,
-    { fill: CORAL, text: "#ffffff", size: 19, bold: true, stroke: "#ffffff" });
+  button(state, ctx, "action", SCENE_W - 254, 658, 242, 56, label,
+    { fill: CORAL, text: "#ffffff", size: 23, bold: true, stroke: "#ffffff" });
 }
 
 export function drawShop(ctx, state) {
@@ -360,27 +372,34 @@ export function drawLogbook(ctx, state) {
     ctx.strokeStyle = s.legend ? CORAL : "#c9b586";
     ctx.lineWidth = s.legend ? 3 : 2;
     roundRect(ctx, x, y, 184, 72, 9); ctx.fill(); ctx.stroke();
+    // Long fish (eel, pike, the legends) are squashed to the card and
+    // clipped to it: nothing swims out of its own entry.
+    const cardLen = Math.min(96 * s.len, 118);
+    ctx.save();
+    roundRect(ctx, x + 3, y + 3, 178, 66, 7); ctx.clip();
     if (entry) {
-      drawFish(ctx, s, x + 92, y + 26, Math.min(104 * s.len, 138), 0, false);
+      drawFish(ctx, s, x + 92, y + 31, cardLen, 0, false, { scaleY: 0.72 });
+    } else {
+      ctx.globalAlpha = 0.62;
+      drawFish(ctx, { ...s, body: "#22302b", belly: "#22302b", pattern: "plain" },
+        x + 92, y + 31, cardLen, 0, false, { scaleY: 0.72 });
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    ctx.textAlign = "center";
+    if (entry) {
       ctx.fillStyle = INK;
       font(ctx, 800, 15);
-      ctx.textAlign = "center";
-      ctx.fillText(s.name, x + 92, y + 58);
+      ctx.fillText(s.name, x + 92, y + 56);
       ctx.fillStyle = SOFT;
       font(ctx, 700, 13);
-      ctx.fillText("best " + entry.best.toFixed(1) + " kg · x" + entry.count, x + 92, y + 72 - 2);
-      ctx.textAlign = "left";
+      ctx.fillText("best " + entry.best.toFixed(1) + " kg · x" + entry.count, x + 92, y + 69);
     } else {
-      ctx.save();
-      ctx.globalAlpha = 0.62;
-      drawFish(ctx, { ...s, body: "#22302b", belly: "#22302b", pattern: "plain" }, x + 92, y + 26, Math.min(104 * s.len, 138), 0, false);
-      ctx.restore();
       ctx.fillStyle = SOFT;
       font(ctx, 800, 15);
-      ctx.textAlign = "center";
       ctx.fillText(s.legend ? "A legend..." : "Not caught yet", x + 92, y + 58);
-      ctx.textAlign = "left";
     }
+    ctx.textAlign = "left";
   });
   button(state, ctx, "close", 756, 600, 84, 42, "Leave", { bold: true });
 }
