@@ -34,7 +34,7 @@ export function releaseCast(state) {
   c.t = 0;
   c.from = { x: ROD_TIP.x, y: ROD_TIP.y };
   c.to = { x: Math.min(SCENE_W - 46, ROD_TIP.x + reach), y: WATER_Y + 6 };
-  c.far = power > 0.72;
+  c.far = power > (state.tools.waders ? 0.58 : 0.72);
   sfx.cast();
 }
 
@@ -214,7 +214,7 @@ function updateFight(state, dt) {
   const strength = lineStrength(state);
   const pull = s.fight * (0.7 + c.kg / 14);
   if (c.reeling) {
-    c.dist -= dt * 18 * rodPower(state) / (0.6 + pull * 0.4);
+    c.dist -= dt * 18 * rodPower(state) * (state.tools.reel ? 1.25 : 1) / (0.6 + pull * 0.4);
     c.tension += dt * (c.running > 0 ? 36 * pull : 8.5 * pull) / strength
       * (state.tools.gloves ? 0.8 : 1);
     if (state.rng() < dt * 14) sfx.reel();

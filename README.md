@@ -5,17 +5,19 @@
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/kiroroai/best-fishing-game-20261213-1200/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
 
 Seven days of fishing to pay back the jetty loan: 2,400 coins, or the
-harbourmaster takes the jetty back. 30 species, 3 spots, 3 depths,
-5 phases a day, market orders, and a harbour shop with 17 rows of
-rods, line, tools, water and bait.
+harbourmaster takes the jetty back. 48 species, 5 fishing grounds,
+3 depths, 5 phases a day, 3 market orders a day, and a harbour shop
+with 24 rows of rods, line, tools, water and bait.
 
 ![Dawn on the jetty, a harbour bass on the line, the market ledger at right](screenshots/1-cover.jpg)
 
 You keep a jetty on a tidal estuary. Each day runs dawn to night in
-five phases with the tide turning twice, and 30 original species bite
-at three depths (surface, midwater, deep), in three spots (the jetty,
-the reed marsh, the deep channel), at their own hours and on their
-own baits. One legend haunts each spot.
+five phases with the tide turning twice, and 48 original species bite
+at three depths (surface, midwater, deep), in five grounds (the jetty,
+the reed marsh, the deep channel, the sunken wreck with its rust ribs
+and perched gulls, and the festival pier under its bunting and
+lanterns), at their own hours and on their own baits. One legend
+haunts each ground, five in all.
 
 ## How it plays
 
@@ -30,16 +32,19 @@ own baits. One legend haunts each spot.
   the price.
 - Every catch is sold in the market ledger at the right of the
   screen: species, weight, price, day total, and the loan bar.
-  Market orders ask for named fish before dusk and pay a bonus.
-- The harbour shop sells rods and line that change the fight, baits
-  that change the odds, a lantern for night fishing, a bigger basket,
-  canvas gloves that soften tension, a thermos for dawn and dusk,
-  brass scales that fatten the combo, and the keys to the marsh and
-  the channel.
-- The logbook tracks all 30 species, their rarity and depth, and your
-  best of each. Sleep
-  ends the day with a summary. Day seven settles the loan, one way
-  or the other.
+  Three market orders a day ask for named fish before dusk and pay
+  a bonus.
+- The harbour shop's 24 rows sell rods and line that change the
+  fight, six baits that change the odds (worm, shrimp, copper spoon,
+  glow grub, crab chunk for the deep, festival fly for dusk), a
+  lantern for night fishing, a bigger basket, canvas gloves that
+  soften tension, a thermos for dawn and dusk, brass scales that
+  fatten the combo, a brass reel, oilskin waders, a ruled ledger
+  that fattens order bonuses, and the keys to the marsh, the
+  channel, the wreck and the festival pier.
+- The logbook tracks all 48 species on one page, their rarity and
+  depth, and your best of each. Sleep ends the day with a summary.
+  Day seven settles the loan, one way or the other.
 
 Keys: Space cast, strike and reel. 1/2/3 depth. B bait. S shop.
 L logbook. N sleep. M mute. Esc leaves a panel. Mouse works on every
@@ -56,8 +61,10 @@ any static server, or with the bundled one (Node 22):
 A seed can be pinned with a query string, for example `?seed=7`.
 Screenshot scenes stage real state with `?shot=cover`, `?shot=shop`,
 `?shot=logbook` and `?shot=marsh-night` (see shots.json). The four
-scenes are one run across four days: jetty dawn, the shop at noon
-with the marsh open, the logbook, and a night fight in the marsh.
+scenes are one run across four days: jetty dawn with three orders on
+the ledger, the 24-row shop at noon with the marsh open, the logbook
+at 33 of 48 species, and a night fight in the marsh with all five
+grounds open.
 
 ## Hand in
 

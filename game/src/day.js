@@ -29,7 +29,7 @@ export function newRun(seed) {
     coins: 40, earned: 0, dayEarned: 0, dayCaught: 0, totalCaught: 0,
     spot: "jetty", unlocked: { jetty: true },
     rod: "rod1", line: "line1", tools: {},
-    bait: "worm", baitStock: { worm: 24, shrimp: 0, spoon: 0, glowgrub: 0 },
+    bait: "worm", baitStock: { worm: 24, shrimp: 0, spoon: 0, glowgrub: 0, crab: 0, festfly: 0 },
     depth: 1, combo: 0, bestCombo: 0,
     ledger: [],           // today's rows, newest last
     log: {},              // species id -> {count, best}
@@ -87,7 +87,10 @@ export function settleCatch(state, caught, kg) {
   for (const order of state.orders) {
     if (!order.done && order.species === caught.id) {
       order.got += 1;
-      if (order.got >= order.count) { order.done = true; orderBonus = order.bonus; }
+      if (order.got >= order.count) {
+        order.done = true;
+        orderBonus = Math.round(order.bonus * (state.tools.ruledledger ? 1.25 : 1));
+      }
     }
   }
   const total = price + orderBonus;
@@ -130,7 +133,7 @@ export function buySpot(state, spot) {
   state.unlocked[spot.id] = true;
   state.spot = spot.id;
   sfx.buy();
-  toast(state, spot.name + " is open. Mind the reeds.");
+  toast(state, spot.name + " is open. The water is yours.");
   return true;
 }
 

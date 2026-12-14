@@ -229,7 +229,7 @@ export function drawLedgerRail(ctx, state) {
   ctx.fillStyle = TEAL;
   font(ctx, 800, 14.5);
   const bait = baitById(state.bait);
-  const baitShort = { worm: "Worm", shrimp: "Shrimp", spoon: "Spoon", glowgrub: "Glow Grub" }[bait.id];
+  const baitShort = { worm: "Worm", shrimp: "Shrimp", spoon: "Spoon", glowgrub: "Glow Grub", crab: "Crab", festfly: "Fest Fly" }[bait.id];
   ctx.fillText(phase + " " + clockLabel(state.clock) + " · tide " + (tideIn(state) ? "in" : "out")
     + " · " + DEPTHS[state.depth] + " · " + baitShort + " x" + state.baitStock[state.bait], RAIL_X + 30, 104);
 
@@ -277,13 +277,13 @@ export function drawLedgerRail(ctx, state) {
     + " · " + state.totalCaught + " this week", RAIL_X + 20, totalY + 74);
 
   // Market orders, each with its fish, the next one flagged.
-  let oy = 492;
+  let oy = 480;
   ctx.fillStyle = TEAL;
   font(ctx, 800, 19, "Georgia, serif");
   ctx.fillText(phase === "night" ? "Market orders, due tomorrow" : "Market orders, due by dusk", RAIL_X + 20, oy);
   const nextOrder = state.orders.find((o) => !o.done);
   for (const order of state.orders) {
-    oy += 31;
+    oy += 30;
     if (order === nextOrder) {
       ctx.fillStyle = "rgba(242,165,65,0.28)";
       roundRect(ctx, RAIL_X + 16, oy - 21, 312, 28, 6); ctx.fill();
@@ -338,29 +338,32 @@ export function drawLedgerRail(ctx, state) {
 export function drawControls(ctx, state) {
   ctx.fillStyle = "rgba(16,34,46,0.92)";
   ctx.fillRect(0, 656, SCENE_W, 64);
-  let x = 12;
+  // Five grounds share the strip with depth, bait and the panels;
+  // the action button keeps the width because it is the game.
+  let x = 10;
   for (const spot of SPOTS) {
     const locked = !state.unlocked[spot.id];
-    const short = { jetty: "Jetty", marsh: "Marsh", channel: "Channel" }[spot.id];
-    button(state, ctx, "spot", x, 668, 98, 40,
+    const short = { jetty: "Jetty", marsh: "Marsh", channel: "Channel", wreck: "Wreck", festival: "Festival" }[spot.id];
+    button(state, ctx, "spot", x, 668, 76, 40,
       locked ? short + " " + spot.unlock + "c" : short,
-      { active: state.spot === spot.id, data: spot.id, size: 13, fill: locked ? "#d8cfb8" : undefined });
-    x += 102;
+      { active: state.spot === spot.id, data: spot.id, size: 11.5, fill: locked ? "#d8cfb8" : undefined });
+    x += 80;
   }
   const depthName = DEPTHS[state.depth];
-  button(state, ctx, "depth", x, 668, 106, 40,
-    depthName.charAt(0).toUpperCase() + depthName.slice(1), { size: 15, active: true });
-  x += 112;
+  button(state, ctx, "depth", x, 668, 84, 40,
+    depthName.charAt(0).toUpperCase() + depthName.slice(1), { size: 13.5, active: true });
+  x += 88;
   const bait = baitById(state.bait);
-  button(state, ctx, "bait", x, 668, 110, 40, bait.name + " x" + state.baitStock[state.bait], { size: 13.5 });
-  x += 116;
-  button(state, ctx, "shop", x, 668, 58, 40, "Shop", { size: 15, bold: true });
-  x += 64;
-  button(state, ctx, "log", x, 668, 52, 40, "Log", { size: 15, bold: true });
+  const baitShort = { worm: "Worm", shrimp: "Shrimp", spoon: "Spoon", glowgrub: "Glow Grub", crab: "Crab", festfly: "Fest Fly" }[bait.id];
+  button(state, ctx, "bait", x, 668, 92, 40, baitShort + " x" + state.baitStock[state.bait], { size: 12.5 });
+  x += 96;
+  button(state, ctx, "shop", x, 668, 50, 40, "Shop", { size: 13.5, bold: true });
+  x += 54;
+  button(state, ctx, "log", x, 668, 44, 40, "Log", { size: 13.5, bold: true });
   const c = state.cast;
   const label = !c ? "HOLD TO CAST" : c.stage === "charge" ? "RELEASE!" : c.stage === "bite" ? "STRIKE!" : c.stage === "fight" ? "HOLD TO REEL" : "WAITING...";
-  button(state, ctx, "action", SCENE_W - 254, 658, 242, 56, label,
-    { fill: CORAL, text: "#ffffff", size: 23, bold: true, stroke: "#ffffff" });
+  button(state, ctx, "action", SCENE_W - 220, 658, 208, 56, label,
+    { fill: CORAL, text: "#ffffff", size: 21, bold: true, stroke: "#ffffff" });
 }
 
 // Panel header band: teal water, a low sun, reeds and two fish, so the
@@ -423,6 +426,24 @@ function drawShopIcon(ctx, row, cx, cy) {
       ctx.beginPath(); ctx.ellipse(0, 2, 8, 13, 0.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#f2c14e";
       ctx.beginPath(); ctx.ellipse(-2, -2, 3.4, 7, 0.5, 0, Math.PI * 2); ctx.fill();
+    } else if (id === "crab") {
+      ctx.fillStyle = "#c94f30";
+      ctx.beginPath(); ctx.ellipse(0, 3, 10, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.arc(s * 12, -7, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#c94f30"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(s * 8, 8); ctx.lineTo(s * 15, 13); ctx.stroke();
+      }
+      ctx.fillStyle = "#22302b";
+      ctx.beginPath(); ctx.arc(-3.5, -2, 1.8, 0, Math.PI * 2); ctx.arc(3.5, -2, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (id === "festfly") {
+      ctx.fillStyle = "rgba(247,236,210,0.9)";
+      ctx.beginPath(); ctx.ellipse(-8, -8, 10, 5, -0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, -8, 10, 5, 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#b03a3a";
+      ctx.beginPath(); ctx.ellipse(0, 3, 5, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#7a2a2a"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.moveTo(-4, 6); ctx.lineTo(4, 6); ctx.stroke();
     } else { // glow grub
       ctx.fillStyle = "#d8e88a";
       ctx.beginPath(); ctx.ellipse(0, 0, 13, 7.5, -0.4, 0, Math.PI * 2); ctx.fill();
@@ -431,12 +452,36 @@ function drawShopIcon(ctx, row, cx, cy) {
       ctx.globalAlpha = 1;
     }
   } else if (row.kind === "spot") {
-    ctx.strokeStyle = "#47663a"; ctx.lineWidth = 4;
-    for (const ox of [-9, 0, 9]) {
-      ctx.beginPath(); ctx.moveTo(ox, 14); ctx.quadraticCurveTo(ox + 2, -4, ox + 5, -15); ctx.stroke();
+    if (id === "wreck") { // hull ribs over the waterline
+      ctx.strokeStyle = "#6e4a3a"; ctx.lineWidth = 4;
+      for (const ox of [-11, 0, 11]) {
+        ctx.beginPath(); ctx.arc(ox, 14, 13, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+      }
+      ctx.strokeStyle = "#54382a"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(9, 12); ctx.lineTo(15, -15); ctx.stroke();
+    } else if (id === "festival") { // bunting between two poles
+      ctx.strokeStyle = "#54382a"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-14, 15); ctx.lineTo(-14, -13); ctx.moveTo(14, 15); ctx.lineTo(14, -13); ctx.stroke();
+      ctx.strokeStyle = "#22302b"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-14, -13); ctx.quadraticCurveTo(0, -4, 14, -13); ctx.stroke();
+      const flagColours = ["#e4572e", "#f2a541", "#14707c", "#f7ecd2"];
+      flagColours.forEach((colour, i) => {
+        const fx = -11 + i * 7, fy = -11 + Math.sin((i + 0.5) / 4 * Math.PI) * 5;
+        ctx.fillStyle = colour;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 6, fy - 1); ctx.lineTo(fx + 3, fy + 8); ctx.closePath(); ctx.fill();
+      });
+    } else if (id === "channel") { // channel buoy
+      ctx.fillStyle = "#e4572e";
+      ctx.beginPath(); ctx.moveTo(-11, 12); ctx.lineTo(11, 12); ctx.lineTo(5, -13); ctx.lineTo(-5, -13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f7ecd2"; ctx.fillRect(-8, 0, 16, 5);
+    } else { // marsh reeds
+      ctx.strokeStyle = "#47663a"; ctx.lineWidth = 4;
+      for (const ox of [-9, 0, 9]) {
+        ctx.beginPath(); ctx.moveTo(ox, 14); ctx.quadraticCurveTo(ox + 2, -4, ox + 5, -15); ctx.stroke();
+      }
+      ctx.fillStyle = "#6b4426";
+      ctx.beginPath(); ctx.ellipse(5, -13, 3.4, 8, 0, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = "#6b4426";
-    ctx.beginPath(); ctx.ellipse(5, -13, 3.4, 8, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#14707c"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-15, 15); ctx.quadraticCurveTo(0, 10, 15, 15); ctx.stroke();
   } else if (row.item.kind === "rod") {
@@ -487,6 +532,32 @@ function drawShopIcon(ctx, row, cx, cy) {
       ctx.strokeStyle = "rgba(138,101,53,0.8)"; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(ox, -10); ctx.lineTo(ox - 7, 4); ctx.moveTo(ox, -10); ctx.lineTo(ox + 7, 4); ctx.stroke();
     }
+  } else if (id === "reel") {
+    ctx.fillStyle = "#b8862e";
+    ctx.beginPath(); ctx.arc(-2, 0, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f7ecd2";
+    ctx.beginPath(); ctx.arc(-2, 0, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#7a5510"; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(6, -8); ctx.lineTo(14, -14); ctx.stroke();
+    ctx.fillStyle = "#54382a";
+    ctx.beginPath(); ctx.arc(15, -15, 3.6, 0, Math.PI * 2); ctx.fill();
+  } else if (id === "waders") {
+    ctx.fillStyle = "#47663a";
+    for (const ox of [-9, 3]) {
+      ctx.beginPath();
+      ctx.moveTo(ox, -15); ctx.lineTo(ox + 9, -15); ctx.lineTo(ox + 9, 6);
+      ctx.lineTo(ox + 15, 6); ctx.lineTo(ox + 15, 14); ctx.lineTo(ox, 14);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "#f2a541";
+    ctx.fillRect(-9, -15, 9, 4); ctx.fillRect(3, -15, 9, 4);
+  } else if (id === "ruledledger") {
+    ctx.fillStyle = "#0d4f57"; ctx.fillRect(-12, -15, 24, 30);
+    ctx.fillStyle = "#f7ecd2"; ctx.fillRect(-8, -11, 18, 22);
+    ctx.strokeStyle = "#b56a4a"; ctx.lineWidth = 1.8;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(-5, -5 + i * 5); ctx.lineTo(7, -5 + i * 5); ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -494,7 +565,7 @@ function drawShopIcon(ctx, row, cx, cy) {
 export function drawShop(ctx, state) {
   panel(ctx, 64, 32, 808, 656, true);
   panelHeader(ctx, 64, 32, 808, "Harbour shop",
-    "Gear changes the fight, not just the shelf. Esc or S to leave.", ["bream", "perch"]);
+    shopRows(state).length + " rows: gear, grounds and bait. Esc or S to leave.", ["bream", "perch"]);
   drawCoin(ctx, 408, 66);
   ctx.fillStyle = PAPER;
   font(ctx, 800, 27);
@@ -504,52 +575,54 @@ export function drawShop(ctx, state) {
     : row.kind === "bait" ? ["bait", "#5d7d84"]
     : row.item.kind === "rod" ? ["rod", "#b56a1e"]
     : row.item.kind === "line" ? ["line", TEAL] : ["tool", CORAL];
+  // 24 rows in two columns of twelve: dense shelf, still one line
+  // of name and one of blurb per row, price always in the same place.
   rows.forEach((row, i) => {
     const col = i % 2, r = Math.floor(i / 2);
-    const x = 98 + col * 376, y = 134 + r * 55;
+    const x = 98 + col * 376, y = 130 + r * 42;
     ctx.fillStyle = row.owned ? "#e7dfc4" : "#fffaf0";
     ctx.strokeStyle = row.owned ? "#3f9e5f" : "#c9b586";
     ctx.lineWidth = row.owned ? 3 : 2;
-    roundRect(ctx, x, y, 362, 48, 9); ctx.fill(); ctx.stroke();
+    roundRect(ctx, x, y, 362, 38, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(217,196,154,0.45)"; // icon well
-    roundRect(ctx, x + 6, y + 6, 40, 36, 7); ctx.fill();
-    drawShopIcon(ctx, row, x + 26, y + 24);
+    roundRect(ctx, x + 4, y + 4, 34, 30, 6); ctx.fill();
+    drawShopIcon(ctx, row, x + 21, y + 19);
     const [tag, tagColour] = tagFor(row);
     ctx.fillStyle = tagColour;
-    font(ctx, 800, 11);
-    ctx.fillText(tag, x + 54, y + 15);
+    font(ctx, 800, 10.5);
+    ctx.fillText(tag, x + 44, y + 14);
     ctx.fillStyle = INK;
-    font(ctx, 800, 17.5);
-    ctx.fillText(row.name, x + 92, y + 16);
+    font(ctx, 800, 15);
+    ctx.fillText(row.name, x + 44 + tag.length * 6.6 + 6, y + 15);
     ctx.fillStyle = SOFT;
-    font(ctx, 600, 13);
-    wrapText(ctx, row.blurb, x + 54, y + 36, 196, 15, 1);
+    font(ctx, 600, 11.5);
+    wrapText(ctx, row.blurb, x + 44, y + 31, 214, 13, 1);
     if (row.owned) {
       // Owned ribbon across the card corner.
       ctx.save();
-      roundRect(ctx, x, y, 362, 48, 9); ctx.clip();
-      ctx.translate(x + 322, y + 2);
+      roundRect(ctx, x, y, 362, 38, 8); ctx.clip();
+      ctx.translate(x + 322, y + 1);
       ctx.rotate(0.72);
       ctx.fillStyle = "#3f9e5f";
-      ctx.fillRect(-56, -4, 112, 19);
+      ctx.fillRect(-56, -4, 112, 18);
       ctx.fillStyle = "#ffffff";
-      font(ctx, 900, 12.5);
+      font(ctx, 900, 11.5);
       ctx.textAlign = "center";
-      ctx.fillText(row.kind === "spot" ? "OPEN" : "OWNED", 26, 10);
+      ctx.fillText(row.kind === "spot" ? "OPEN" : "OWNED", 26, 9);
       ctx.restore();
       ctx.textAlign = "left";
     } else if (row.superseded) {
       ctx.fillStyle = SOFT;
-      font(ctx, 700, 15);
+      font(ctx, 700, 14);
       ctx.textAlign = "right";
-      ctx.fillText("outgrown", x + 346, y + 30);
+      ctx.fillText("outgrown", x + 346, y + 25);
       ctx.textAlign = "left";
     } else {
-      button(state, ctx, "buy", x + 262, y + 6, 86, 37, row.cost + " c",
-        { data: i, size: 16.5, bold: true, fill: state.coins >= row.cost ? AMBER : "#d8cfb8" });
+      button(state, ctx, "buy", x + 270, y + 4, 84, 30, row.cost + " c",
+        { data: i, size: 15, bold: true, fill: state.coins >= row.cost ? AMBER : "#d8cfb8" });
     }
   });
-  button(state, ctx, "close", 742, 634, 92, 42, "Leave", { bold: true });
+  button(state, ctx, "close", 742, 638, 92, 42, "Leave", { bold: true });
 }
 
 export function drawLogbook(ctx, state) {
@@ -562,53 +635,61 @@ export function drawLogbook(ctx, state) {
     : s.rarity < 3 ? ["prize", "#b8862e"]
     : s.rarity < 8 ? ["rare", "#14707c"] : ["common", "#5a6a61"];
   SPECIES.forEach((s, i) => {
-    const col = i % 5, r = Math.floor(i / 5);
-    const x = 78 + col * 160, y = 144 + r * 79;
+    // 48 cards, eight across and six down: the whole estuary on
+    // one page, coloured where landed, silhouette where not.
+    const col = i % 8, r = Math.floor(i / 8);
+    const x = 66 + col * 102, y = 142 + r * 78;
     const entry = state.log[s.id];
     ctx.fillStyle = entry ? "#fffaf0" : "#e9dfc6";
     ctx.strokeStyle = s.legend ? CORAL : "#c9b586";
     ctx.lineWidth = s.legend ? 3 : 2;
-    roundRect(ctx, x, y, 150, 71, 9); ctx.fill(); ctx.stroke();
+    roundRect(ctx, x, y, 96, 70, 8); ctx.fill(); ctx.stroke();
     // Rarity mark: a coloured chip naming how hard the fish is to meet.
     const [rarity, rarityColour] = rarityOf(s);
     ctx.fillStyle = rarityColour;
-    roundRect(ctx, x + 6, y + 5, rarity.length * 7.4 + 12, 16, 5); ctx.fill();
+    roundRect(ctx, x + 4, y + 4, rarity.length * 6.2 + 10, 14, 4); ctx.fill();
     ctx.fillStyle = "#ffffff";
-    font(ctx, 800, 11);
-    ctx.fillText(rarity, x + 12, y + 17);
+    font(ctx, 800, 9.5);
+    ctx.fillText(rarity, x + 9, y + 14.5);
     if (entry) { // depth the fish bites at, top right
       ctx.fillStyle = SOFT;
-      font(ctx, 700, 11);
+      font(ctx, 700, 9.5);
       ctx.textAlign = "right";
-      ctx.fillText(DEPTHS[s.depth], x + 144, y + 17);
+      ctx.fillText(DEPTHS[s.depth], x + 92, y + 14.5);
       ctx.textAlign = "left";
     }
     // Long fish (eel, pike, the legends) are squashed to the card and
     // clipped to it: nothing swims out of its own entry.
-    const cardLen = Math.min(84 * s.len, 104);
+    const cardLen = Math.min(58 * s.len, 76);
     ctx.save();
-    roundRect(ctx, x + 3, y + 3, 144, 65, 7); ctx.clip();
+    roundRect(ctx, x + 2, y + 2, 92, 66, 6); ctx.clip();
     if (entry) {
-      drawFish(ctx, s, x + 75, y + 36, cardLen, 0, false, { scaleY: 0.66 });
+      drawFish(ctx, s, x + 48, y + 34, cardLen, 0, false, { scaleY: 0.62 });
     } else {
       ctx.globalAlpha = 0.62;
       drawFish(ctx, { ...s, body: "#22302b", belly: "#22302b", pattern: "plain" },
-        x + 75, y + 36, cardLen, 0, false, { scaleY: 0.66 });
+        x + 48, y + 34, cardLen, 0, false, { scaleY: 0.62 });
       ctx.globalAlpha = 1;
     }
     ctx.restore();
     ctx.textAlign = "center";
     if (entry) {
       ctx.fillStyle = INK;
-      font(ctx, 800, 13.5);
-      ctx.fillText(s.name, x + 75, y + 58);
+      // Long names shrink to their card instead of spilling over it.
+      let nameSize = 11.5;
+      font(ctx, 800, nameSize);
+      while (ctx.measureText(s.name).width > 90 && nameSize > 8.5) {
+        nameSize -= 0.5;
+        font(ctx, 800, nameSize);
+      }
+      ctx.fillText(s.name, x + 48, y + 56);
       ctx.fillStyle = SOFT;
-      font(ctx, 700, 12);
-      ctx.fillText("best " + entry.best.toFixed(1) + " kg · x" + entry.count, x + 75, y + 69);
+      font(ctx, 700, 10.5);
+      ctx.fillText("best " + entry.best.toFixed(1) + " kg · x" + entry.count, x + 48, y + 67);
     } else {
       ctx.fillStyle = SOFT;
-      font(ctx, 800, 13.5);
-      ctx.fillText(s.legend ? "A legend..." : "Not caught yet", x + 75, y + 62);
+      font(ctx, 800, 11.5);
+      ctx.fillText(s.legend ? "A legend..." : "Not caught yet", x + 48, y + 60);
     }
     ctx.textAlign = "left";
   });
@@ -658,7 +739,10 @@ export function drawTitle(ctx, state) {
   ctx.fillText("LOWTIDE LEDGER", SCENE_W / 2, 210);
   font(ctx, 700, 24);
   ctx.fillStyle = AMBER;
-  ctx.fillText("Seven days of fishing to pay back the jetty loan: " + LOAN + " coins.", SCENE_W / 2, 258);
+  ctx.fillText("Seven days of fishing to pay back the jetty loan: " + LOAN + " coins.", SCENE_W / 2, 252);
+  font(ctx, 800, 19);
+  ctx.fillStyle = PAPER;
+  ctx.fillText(SPECIES.length + " species · " + SPOTS.length + " grounds · " + shopRows(state).length + " shop rows · 3 market orders a day", SCENE_W / 2, 282);
   ctx.fillStyle = PAPER;
   font(ctx, 600, 20);
   const how = [

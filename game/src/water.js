@@ -20,6 +20,8 @@ export function drawScene(ctx, state) {
   drawWater(ctx, state, sky);
   if (state.spot === "marsh") drawReeds(ctx, state);
   if (state.spot === "channel") drawBuoys(ctx, state);
+  if (state.spot === "wreck") drawWreck(ctx, state);
+  if (state.spot === "festival") drawFestival(ctx, state);
   drawJetty(ctx, state);
   drawAngler(ctx, state);
   drawLineAndCatch(ctx, state);
@@ -400,6 +402,140 @@ function drawBuoys(ctx, state) {
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#f7ecd2";
     ctx.fillRect(bx - 14, WATER_Y + 6 + bob, 28, 8);
+  }
+}
+
+// The sunken wreck: rust ribs breaking the surface, a tilted mast,
+// gulls perched where the deck used to be. Greener, stiller water.
+function drawWreck(ctx, state) {
+  ctx.fillStyle = "rgba(38,66,52,0.20)";
+  ctx.fillRect(0, WATER_Y, SCENE_W, 720 - WATER_Y);
+  const bob = Math.sin(state.time * 1.1) * 2.5;
+  // Hull shadow under the surface, ribs above it.
+  ctx.fillStyle = "rgba(24,38,40,0.55)";
+  ctx.beginPath();
+  ctx.ellipse(690, WATER_Y + 96, 235, 52, -0.06, 0, Math.PI * 2);
+  ctx.fill();
+  for (let i = 0; i < 7; i++) {
+    const x = 512 + i * 58;
+    const h = 74 + Math.sin(i / 6 * Math.PI) * 92;
+    ctx.strokeStyle = i % 2 ? "#6e4a3a" : "#7d5540";
+    ctx.lineWidth = 11;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, WATER_Y + 44 + bob);
+    ctx.quadraticCurveTo(x + 16, WATER_Y + 44 - h * 0.72 + bob, x + 44, WATER_Y + 30 - h + bob);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(46,32,24,0.7)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 5, WATER_Y + 40 + bob);
+    ctx.quadraticCurveTo(x + 20, WATER_Y + 40 - h * 0.72 + bob, x + 47, WATER_Y + 28 - h + bob);
+    ctx.stroke();
+    // Foam collar where each rib meets the water.
+    ctx.strokeStyle = "rgba(232,243,236,0.55)";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(x + 2, WATER_Y + 46 + bob, 26, 5.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Tilted mast with a torn sail scrap and a rope to the ribs.
+  ctx.strokeStyle = "#54382a";
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(838, WATER_Y + 40 + bob);
+  ctx.lineTo(892, WATER_Y - 168 + bob);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(240,230,205,0.92)";
+  ctx.beginPath();
+  ctx.moveTo(884, WATER_Y - 148 + bob);
+  ctx.quadraticCurveTo(838, WATER_Y - 108 + bob, 852, WATER_Y - 62 + bob);
+  ctx.quadraticCurveTo(872, WATER_Y - 96 + bob, 878, WATER_Y - 104 + bob);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(60,44,30,0.75)";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(892, WATER_Y - 168 + bob);
+  ctx.quadraticCurveTo(760, WATER_Y - 96 + bob, 640, WATER_Y - 84 + bob);
+  ctx.stroke();
+  // Perched gulls on the two tallest ribs.
+  for (const [gx, gy] of [[614, WATER_Y - 118], [730, WATER_Y - 126]]) {
+    const y = gy + bob;
+    ctx.fillStyle = "#f2f0e6";
+    ctx.beginPath(); ctx.ellipse(gx, y, 15, 8, -0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx + 13, y - 7, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e8913f";
+    ctx.beginPath();
+    ctx.moveTo(gx + 18, y - 7); ctx.lineTo(gx + 28, y - 5); ctx.lineTo(gx + 18, y - 3);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#9db3a8";
+    ctx.beginPath(); ctx.ellipse(gx - 2, y - 2, 10, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// Festival pier: bunting over the water, lantern strings, and stall
+// roofs along the far bank. Warmer water, everything lit.
+function drawFestival(ctx, state) {
+  ctx.fillStyle = "rgba(146,84,36,0.13)";
+  ctx.fillRect(0, WATER_Y, SCENE_W, 720 - WATER_Y);
+  const phase = phaseOf(state.clock);
+  // Stall silhouettes on the far bank, striped roofs, warm windows.
+  for (let i = 0; i < 4; i++) {
+    const x = 452 + i * 122, w = 104, top = WATER_Y - 66 - (i % 2) * 14;
+    ctx.fillStyle = phase === 4 ? "#2a2f3a" : "#4a3a30";
+    ctx.fillRect(x, top + 26, w, WATER_Y - top - 22);
+    for (let s = 0; s < 6; s++) {
+      ctx.fillStyle = s % 2 ? "#f7ecd2" : (i % 2 ? "#14707c" : "#c94f30");
+      ctx.beginPath();
+      ctx.moveTo(x - 6 + s * (w + 12) / 6, top + 28);
+      ctx.lineTo(x + w / 2, top);
+      ctx.lineTo(x - 6 + (s + 1) * (w + 12) / 6, top + 28);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = phase >= 3 ? "#ffd166" : "rgba(255,214,140,0.75)";
+    ctx.fillRect(x + 14, top + 40, 30, 24);
+    ctx.fillRect(x + w - 44, top + 40, 30, 24);
+  }
+  // Two bunting strings sagging over the fishing water.
+  const flagColours = ["#e4572e", "#f2a541", "#14707c", "#f7ecd2", "#3f9e5f"];
+  for (const [x0, y0, x1, y1, sag] of [[330, 128, 930, 104, 74], [300, 196, 900, 176, 62]]) {
+    ctx.strokeStyle = "rgba(34,48,43,0.8)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + sag, x1, y1);
+    ctx.stroke();
+    for (let i = 0; i < 18; i++) {
+      const t = (i + 0.5) / 18;
+      const px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + x1) / 2 + t * t * x1;
+      const py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (Math.max(y0, y1) + sag) + t * t * y1;
+      const sway = Math.sin(state.time * 2.2 + i * 1.3) * 3;
+      ctx.fillStyle = flagColours[i % flagColours.length];
+      ctx.beginPath();
+      ctx.moveTo(px - 11, py);
+      ctx.lineTo(px + 11, py);
+      ctx.lineTo(px + sway, py + 24);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  // Lanterns on poles along the pier edge, lit from dusk.
+  for (const lx of [392, 612, 832]) {
+    ctx.strokeStyle = "#3c2f22";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(lx, WATER_Y + 30); ctx.lineTo(lx, WATER_Y - 74); ctx.stroke();
+    const lit = phase >= 3;
+    if (lit) {
+      const glow = ctx.createRadialGradient(lx, WATER_Y - 88, 4, lx, WATER_Y - 88, 56);
+      glow.addColorStop(0, "rgba(255,196,96,0.55)");
+      glow.addColorStop(1, "rgba(255,196,96,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(lx, WATER_Y - 88, 56, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = lit ? "#ffc460" : "#e8d9b0";
+    ctx.beginPath(); ctx.ellipse(lx, WATER_Y - 88, 13, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(lx, WATER_Y - 88, 13, 16, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx, WATER_Y - 104); ctx.lineTo(lx, WATER_Y - 72); ctx.stroke();
   }
 }
 
