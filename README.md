@@ -60,11 +60,11 @@ any static server, or with the bundled one (Node 22):
 
 A seed can be pinned with a query string, for example `?seed=7`.
 Screenshot scenes stage real state with `?shot=cover`, `?shot=shop`,
-`?shot=logbook` and `?shot=marsh-night` (see shots.json). The four
+`?shot=logbook` and `?shot=festival-dusk` (see shots.json). The four
 scenes are one run across four days: jetty dawn with three orders on
 the ledger, the 24-row shop at noon with the marsh open, the logbook
-at 33 of 48 species, and a night fight in the marsh with all five
-grounds open.
+at 33 of 48 species, and a dusk fight on the festival pier with all
+five grounds open.
 
 ## Hand in
 

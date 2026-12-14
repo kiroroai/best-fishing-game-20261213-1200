@@ -140,29 +140,30 @@ export function stageShot(state, shot) {
     });
     state.mode = "log";
     state.cast = null;
-  } else if (shot === "marsh-night" || shot === "dusk") {
-    // Day 5 night in the Reed Marsh: lantern lit, glow grub down
-    // deep, and the marsh legend on the line with the loan nearly
-    // paid. A different water, a different hour, a different fish.
+  } else if (shot === "festival-dusk") {
+    // Day 5 dusk on the Festival Pier: bunting and lanterns lit,
+    // festival fly at midwater, and The Festival Queen on the line
+    // with the loan nearly paid. A different water, a different
+    // hour, a different fish.
     state.day = 5;
-    state.clock = 20 * 60 + 40;
-    state.spot = "marsh";
-    state.depth = 2;
+    state.clock = 18 * 60 + 40;
+    state.spot = "festival";
+    state.depth = 1;
     state.unlocked.marsh = true;
     state.unlocked.channel = true;
     state.unlocked.wreck = true;
     state.unlocked.festival = true;
     state.rod = "rod2";
     state.line = "line2";
-    state.bait = "glowgrub";
+    state.bait = "festfly";
     state.baitStock.glowgrub = 9;
     state.baitStock.festfly = 7;
     state.tools.lantern = true;
     state.tools.basket = true;
     state.tools.ruledledger = true;
     stockLedger(state,
-      [["rudd", 0.7], ["dace", 0.6], ["tench", 1.4], ["loach", 0.8],
-       ["perch", 1.1], ["goby", 0.4], ["eel", 1.6], ["confetti", 0.8]],
+      [["confetti", 0.8], ["rudd", 0.7], ["popcorn", 1.1], ["tidepool", 0.6],
+       ["buntingbass", 3.6], ["bass", 3.6], ["carousel", 2.6], ["pierpike", 4.9]],
       { earned: 2379, coins: 884, combo: 4, bestCombo: 7, totalCaught: 74 });
     stockLog(state, {
       sprat: 0.4, mullet: 1.6, perch: 1.2, bream: 1.6, sole: 1.8,
@@ -177,7 +178,7 @@ export function stageShot(state, shot) {
     state.orders[0] = { species: "koi", name: "Paper Koi", count: 1, got: 0, bonus: 133, done: false };
     state.orders[1] = { species: "catfish", name: "Mud Catfish", count: 2, got: 0, bonus: 97, done: false };
     state.orders[2] = { species: "carousel", name: "Carousel Eel", count: 2, got: 1, bonus: 121, done: false };
-    hookScene(state, "reedmother", 11.4, 52, 64);
+    hookScene(state, "festivalqueen", 10.8, 52, 64);
     state.cast.jump = 0.8;
   }
   state.toast = "";
