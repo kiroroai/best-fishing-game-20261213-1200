@@ -156,7 +156,7 @@ function drawToast(ctx, state) {
   if (!state.toast || state.time - state.toastAt > 4.2) return;
   ctx.font = "700 19px Trebuchet MS, Verdana, sans-serif";
   const w = ctx.measureText(state.toast).width + 36;
-  const x = (SCENE_W - w) / 2, y = 612;
+  const x = (SCENE_W - w) / 2, y = 548;
   ctx.fillStyle = "rgba(16,34,46,0.92)";
   roundRect(ctx, x, y, w, 40, 9); ctx.fill();
   ctx.fillStyle = PAPER;
@@ -655,7 +655,7 @@ export function drawLogbook(ctx, state) {
       ctx.fillStyle = SOFT;
       font(ctx, 700, 9.5);
       ctx.textAlign = "right";
-      ctx.fillText(DEPTHS[s.depth], x + 92, y + 14.5);
+      ctx.fillText(["surface", "mid", "deep"][s.depth], x + 92, y + 14.5);
       ctx.textAlign = "left";
     }
     // Long fish (eel, pike, the legends) are squashed to the card and
