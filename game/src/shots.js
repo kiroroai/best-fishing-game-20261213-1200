@@ -65,7 +65,6 @@ export function stageShot(state, shot) {
     stockLog(state, {
       sprat: 0.4, mullet: 1.6, perch: 1.1, bream: 1.6, sole: 1.8,
       dace: 0.6, anchovy: 0.5, seatrout: 2.6, garfish: 1.0, loach: 0.8,
-      eel: 1.4, bass: 3.9, amberjack: 3.1, rivet: 0.6,
     });
     state.orders[0] = { species: "bass", name: "Harbour Bass", count: 2, got: 1, bonus: 122, done: false };
     state.orders[1] = { species: "seatrout", name: "Sea Trout", count: 2, got: 1, bonus: 104, done: false };
@@ -94,91 +93,78 @@ export function stageShot(state, shot) {
       sprat: 0.4, mullet: 1.6, perch: 1.1, bream: 1.6, sole: 1.8,
       dace: 0.6, anchovy: 0.5, seatrout: 2.6, garfish: 1.0, loach: 0.9,
       rudd: 0.8, tench: 1.9, pikelet: 2.4, goby: 0.4,
-      eel: 1.4, bass: 3.9, amberjack: 3.1, rivet: 0.6,
     });
     state.orders[0] = { species: "tench", name: "Velvet Tench", count: 2, got: 1, bonus: 91, done: false };
     state.orders[1] = { species: "pikelet", name: "Reed Pike", count: 2, got: 1, bonus: 119, done: false };
-    state.orders[2] = { species: "rudd", name: "Golden Rudd", count: 3, got: 3, bonus: 103, done: true };
+    state.orders[2] = { species: "rudd", name: "Golden Rudd", count: 3, got: 2, bonus: 84, done: false };
     state.mode = "shop";
     state.cast = null;
   } else if (shot === "logbook") {
-    // Day 4 morning. Channel, wreck and lantern bought since the shop
-    // scene, thirty-three of the forty-eight species in the book,
-    // loan past halfway.
+    // Day 4 morning. Channel and lantern bought since the shop scene,
+    // fifteen species in the book, loan past halfway.
     state.day = 4;
     state.clock = 8 * 60 + 10;
     state.spot = "jetty";
     state.depth = 2;
     state.unlocked.marsh = true;
     state.unlocked.channel = true;
-    state.unlocked.wreck = true;
     state.rod = "rod2";
     state.line = "line2";
     state.tools.lantern = true;
     state.tools.thermos = true;
     state.tools.gloves = true;
-    state.tools.reel = true;
     state.bait = "spoon";
     state.baitStock.spoon = 6;
-    state.baitStock.crab = 5;
     stockLedger(state,
       [["perch", 1.2], ["anchovy", 0.7], ["dace", 0.7], ["loach", 1.0],
-       ["saury", 1.2], ["seatrout", 3.2], ["rustgrouper", 3.4], ["rivet", 0.7]],
-      { earned: 1856, coins: 486, combo: 1, bestCombo: 6, totalCaught: 58 });
+       ["saury", 1.2], ["seatrout", 3.2]],
+      { earned: 1856, coins: 486, combo: 1, bestCombo: 6, totalCaught: 40 });
     state.orders[0] = { species: "bass", name: "Harbour Bass", count: 2, got: 0, bonus: 132, done: false };
     state.orders[1] = { species: "eel", name: "Lantern Eel", count: 2, got: 0, bonus: 99, done: false };
-    state.orders[2] = { species: "rustgrouper", name: "Rust Grouper", count: 2, got: 1, bonus: 118, done: false };
+    state.orders[2] = { species: "porthole", name: "Porthole Perch", count: 2, got: 1, bonus: 88, done: false };
     stockLog(state, {
       sprat: 0.4, mullet: 1.6, perch: 1.2, bream: 1.6, sole: 1.8,
       dace: 0.7, anchovy: 0.7, seatrout: 3.2, garfish: 1.0, loach: 1.0,
       rudd: 0.8, tench: 1.9, pikelet: 2.4, goby: 0.4, saury: 1.2,
       amberjack: 4.6, mackerel: 1.7, bass: 5.2, codling: 3.8, kingfisher: 0.7,
-      eel: 2.1, catfish: 5.4, halibut: 8.6, rustgrouper: 3.4,
-      wreckwrasse: 1.5, porthole: 1.9, rivet: 0.7, buntingbass: 3.6,
-      confetti: 0.8, popcorn: 1.1, stalltrout: 2.8, tidepool: 0.6,
-      siltbarbel: 3.3,
+      rustgrouper: 3.4, wreckwrasse: 1.5, porthole: 1.9, rivet: 0.7,
+      confetti: 0.8, tidepool: 0.6,
     });
     state.mode = "log";
     state.cast = null;
-  } else if (shot === "festival-dusk") {
-    // Day 5 dusk on the Festival Pier: bunting and lanterns lit,
-    // festival fly at midwater, and The Festival Queen on the line
-    // with the loan nearly paid. A different water, a different
-    // hour, a different fish.
+  } else if (shot === "marsh-night" || shot === "dusk") {
+    // Day 5 night in the Reed Marsh: lantern lit, glow grub down
+    // deep, and the marsh legend on the line with the loan nearly
+    // paid. A different water, a different hour, a different fish.
     state.day = 5;
-    state.clock = 18 * 60 + 40;
-    state.spot = "festival";
-    state.depth = 1;
+    state.clock = 20 * 60 + 40;
+    state.spot = "marsh";
+    state.depth = 2;
     state.unlocked.marsh = true;
     state.unlocked.channel = true;
-    state.unlocked.wreck = true;
-    state.unlocked.festival = true;
     state.rod = "rod2";
     state.line = "line2";
-    state.bait = "festfly";
+    state.bait = "glowgrub";
     state.baitStock.glowgrub = 9;
-    state.baitStock.festfly = 7;
     state.tools.lantern = true;
     state.tools.basket = true;
-    state.tools.ruledledger = true;
     stockLedger(state,
-      [["confetti", 0.8], ["rudd", 0.7], ["popcorn", 1.1], ["tidepool", 0.6],
-       ["buntingbass", 3.6], ["bass", 3.6], ["carousel", 2.6], ["pierpike", 4.9]],
-      { earned: 2379, coins: 884, combo: 4, bestCombo: 7, totalCaught: 74 });
+      [["rudd", 0.7], ["dace", 0.6], ["tench", 1.4], ["loach", 0.8],
+       ["perch", 1.1], ["goby", 0.4], ["eel", 1.6]],
+      { earned: 2379, coins: 884, combo: 4, bestCombo: 7, totalCaught: 51 });
     stockLog(state, {
       sprat: 0.4, mullet: 1.6, perch: 1.2, bream: 1.6, sole: 1.8,
       dace: 0.7, anchovy: 0.7, seatrout: 3.2, garfish: 1.0, loach: 1.0,
       rudd: 0.8, tench: 1.9, pikelet: 2.4, goby: 0.4, saury: 1.2,
       amberjack: 4.6, mackerel: 1.7, bass: 5.2, codling: 3.8, kingfisher: 0.7,
-      eel: 2.1, catfish: 5.4, halibut: 8.6, rustgrouper: 3.4,
-      wreckwrasse: 1.5, porthole: 1.9, rivet: 0.7, buntingbass: 3.6,
-      confetti: 0.8, popcorn: 1.1, stalltrout: 2.8, tidepool: 0.6,
-      siltbarbel: 3.3, moonfish: 2.8, carousel: 2.6, pierpike: 4.9,
+      rustgrouper: 3.4, wreckwrasse: 1.5, porthole: 1.9, rivet: 0.7,
+      confetti: 0.8, tidepool: 0.6, eel: 1.6, moonfish: 2.8,
+      buntingbass: 3.6, stalltrout: 2.8,
     });
     state.orders[0] = { species: "koi", name: "Paper Koi", count: 1, got: 0, bonus: 133, done: false };
     state.orders[1] = { species: "catfish", name: "Mud Catfish", count: 2, got: 0, bonus: 97, done: false };
     state.orders[2] = { species: "carousel", name: "Carousel Eel", count: 2, got: 1, bonus: 121, done: false };
-    hookScene(state, "festivalqueen", 10.8, 52, 64);
+    hookScene(state, "reedmother", 11.4, 52, 64);
     state.cast.jump = 0.8;
   }
   state.toast = "";

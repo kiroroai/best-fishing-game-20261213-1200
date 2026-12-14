@@ -44,6 +44,8 @@ function handleButton(btn) {
   else if (id === "restart") restart();
   else if (id === "nextday") nextDay(state);
   else if (id === "close") state.mode = "play";
+  else if (id === "shoppage") state.shopPage = state.shopPage === 1 ? 0 : 1;
+  else if (id === "logpage") state.logPage = state.logPage === 1 ? 0 : 1;
   else if (id === "shop") { if (!state.cast) state.mode = "shop"; else toast(state, "Land the fish first."); }
   else if (id === "log") { if (!state.cast) state.mode = "log"; else toast(state, "Land the fish first."); }
   else if (id === "depth") { state.depth = (state.depth + 1) % 3; }

@@ -100,7 +100,7 @@ export const GEAR = [
   { id: "thermos", kind: "tool", name: "Harbour Thermos", cost: 75, blurb: "Dawn/dusk bites faster." },
   { id: "scales", kind: "tool", name: "Brass Scales", cost: 110, blurb: "Combo pays half again." },
   { id: "reel", kind: "tool", name: "Brass Reel", cost: 180, blurb: "Reel a quarter faster." },
-  { id: "waders", kind: "tool", name: "Oilskin Waders", cost: 130, blurb: "Shorter casts still reach heavy fish." },
+  { id: "waders", kind: "tool", name: "Oilskin Waders", cost: 130, blurb: "Short casts reach heavy fish." },
   { id: "ruledledger", kind: "tool", name: "Ruled Ledger", cost: 160, blurb: "Order bonuses pay a quarter more." },
 ];
 

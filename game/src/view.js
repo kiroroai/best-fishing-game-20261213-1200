@@ -156,7 +156,7 @@ function drawToast(ctx, state) {
   if (!state.toast || state.time - state.toastAt > 4.2) return;
   ctx.font = "700 19px Trebuchet MS, Verdana, sans-serif";
   const w = ctx.measureText(state.toast).width + 36;
-  const x = (SCENE_W - w) / 2, y = 548;
+  const x = (SCENE_W - w) / 2, y = 612;
   ctx.fillStyle = "rgba(16,34,46,0.92)";
   roundRect(ctx, x, y, w, 40, 9); ctx.fill();
   ctx.fillStyle = PAPER;
@@ -338,12 +338,12 @@ export function drawLedgerRail(ctx, state) {
 export function drawControls(ctx, state) {
   ctx.fillStyle = "rgba(16,34,46,0.92)";
   ctx.fillRect(0, 656, SCENE_W, 64);
-  // Five grounds share the strip with depth, bait and the panels;
-  // the action button keeps the width because it is the game.
+  // Five grounds share the strip; the action button keeps the
+  // biggest share because it is the game.
   let x = 10;
   for (const spot of SPOTS) {
     const locked = !state.unlocked[spot.id];
-    const short = { jetty: "Jetty", marsh: "Marsh", channel: "Channel", wreck: "Wreck", festival: "Festival" }[spot.id];
+    const short = { jetty: "Jetty", marsh: "Marsh", channel: locked ? "Chan" : "Channel", wreck: "Wreck", festival: "Festival" }[spot.id];
     button(state, ctx, "spot", x, 668, 76, 40,
       locked ? short + " " + spot.unlock + "c" : short,
       { active: state.spot === spot.id, data: spot.id, size: 11.5, fill: locked ? "#d8cfb8" : undefined });
@@ -563,160 +563,161 @@ function drawShopIcon(ctx, row, cx, cy) {
 }
 
 export function drawShop(ctx, state) {
-  // Near full width: the modal covers the dimmed ledger rail too,
-  // so the shelf gets the room and the row text can breathe.
-  panel(ctx, 40, 32, 1200, 656, true);
-  panelHeader(ctx, 40, 32, 1200, "Harbour shop",
-    "Rods, line, tools, water and bait - gear changes the fight, bait changes the odds.", ["bream", "perch"]);
-  drawCoin(ctx, 872, 66);
+  panel(ctx, 64, 32, 808, 656, true);
+  panelHeader(ctx, 64, 32, 808, "Harbour shop",
+    "Gear changes the fight, not just the shelf. Esc or S to leave.", ["bream", "perch"]);
+  drawCoin(ctx, 408, 66);
   ctx.fillStyle = PAPER;
   font(ctx, 800, 27);
-  ctx.fillText(String(state.coins), 896, 76);
+  ctx.fillText(String(state.coins), 432, 76);
   const rows = shopRows(state);
   const tagFor = (row) => row.kind === "spot" ? ["water", "#3f7d4a"]
     : row.kind === "bait" ? ["bait", "#5d7d84"]
     : row.item.kind === "rod" ? ["rod", "#b56a1e"]
     : row.item.kind === "line" ? ["line", TEAL] : ["tool", CORAL];
-  // 24 rows in two columns of twelve: dense shelf, still one line
-  // of name and one of blurb per row, price always in the same place.
-  rows.forEach((row, i) => {
-    const col = i % 2, r = Math.floor(i / 2);
-    const x = 76 + col * 576, y = 130 + r * 42;
+  // Two shelves at reading size instead of one squeezed wall:
+  // gear and water first, the bait shelf behind its own button.
+  const page = state.shopPage === 1 ? 1 : 0;
+  const pageRows = page === 0 ? rows.slice(0, 18) : rows.slice(18);
+  pageRows.forEach((row, j) => {
+    const i = page === 0 ? j : j + 18;
+    const col = j % 2, r = Math.floor(j / 2);
+    const x = 98 + col * 376, y = 134 + r * 55;
     ctx.fillStyle = row.owned ? "#e7dfc4" : "#fffaf0";
     ctx.strokeStyle = row.owned ? "#3f9e5f" : "#c9b586";
     ctx.lineWidth = row.owned ? 3 : 2;
-    roundRect(ctx, x, y, 552, 38, 8); ctx.fill(); ctx.stroke();
+    roundRect(ctx, x, y, 362, 48, 9); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(217,196,154,0.45)"; // icon well
-    roundRect(ctx, x + 4, y + 4, 40, 30, 6); ctx.fill();
-    drawShopIcon(ctx, row, x + 24, y + 19);
+    roundRect(ctx, x + 6, y + 6, 40, 36, 7); ctx.fill();
+    drawShopIcon(ctx, row, x + 26, y + 24);
     const [tag, tagColour] = tagFor(row);
     ctx.fillStyle = tagColour;
-    font(ctx, 800, 12);
-    ctx.fillText(tag, x + 52, y + 15);
+    font(ctx, 800, 11);
+    ctx.fillText(tag, x + 54, y + 15);
     ctx.fillStyle = INK;
-    font(ctx, 800, 17.5);
-    ctx.fillText(row.name, x + 52 + tag.length * 7.6 + 8, y + 16);
+    font(ctx, 800, row.name.length > 17 ? 14.5 : 17.5);
+    ctx.fillText(row.name, x + 92, y + 16);
     ctx.fillStyle = SOFT;
-    font(ctx, 600, 13.5);
-    wrapText(ctx, row.blurb, x + 52, y + 32, 372, 15, 1);
+    font(ctx, 600, 13);
+    wrapText(ctx, row.blurb, x + 54, y + 36, 196, 15, 1);
     if (row.owned) {
       // Owned ribbon across the card corner.
       ctx.save();
-      roundRect(ctx, x, y, 552, 38, 8); ctx.clip();
-      ctx.translate(x + 512, y + 1);
+      roundRect(ctx, x, y, 362, 48, 9); ctx.clip();
+      ctx.translate(x + 322, y + 2);
       ctx.rotate(0.72);
       ctx.fillStyle = "#3f9e5f";
-      ctx.fillRect(-56, -4, 112, 18);
+      ctx.fillRect(-56, -4, 112, 19);
       ctx.fillStyle = "#ffffff";
-      font(ctx, 900, 11.5);
+      font(ctx, 900, 12.5);
       ctx.textAlign = "center";
-      ctx.fillText(row.kind === "spot" ? "OPEN" : "OWNED", 26, 9);
+      ctx.fillText(row.kind === "spot" ? "OPEN" : "OWNED", 26, 10);
       ctx.restore();
       ctx.textAlign = "left";
     } else if (row.superseded) {
       ctx.fillStyle = SOFT;
-      font(ctx, 700, 15.5);
+      font(ctx, 700, 15);
       ctx.textAlign = "right";
-      ctx.fillText("outgrown", x + 536, y + 26);
+      ctx.fillText("outgrown", x + 346, y + 30);
       ctx.textAlign = "left";
     } else {
-      button(state, ctx, "buy", x + 440, y + 4, 100, 30, row.cost + " c",
+      button(state, ctx, "buy", x + 262, y + 6, 86, 37, row.cost + " c",
         { data: i, size: 16.5, bold: true, fill: state.coins >= row.cost ? AMBER : "#d8cfb8" });
     }
   });
-  button(state, ctx, "close", 1112, 638, 92, 42, "Leave", { bold: true });
+  if (page === 0) {
+    button(state, ctx, "shoppage", 98, 634, 252, 42, "Bait shelf: 6 baits", { bold: true, size: 16 });
+  } else {
+    button(state, ctx, "shoppage", 98, 634, 252, 42, "Back to gear and water", { bold: true, size: 16 });
+    ctx.fillStyle = SOFT;
+    font(ctx, 700, 17, "Georgia, serif");
+    ctx.fillText("Bait is the cheapest way to change your odds:", 98, 356);
+    ctx.fillText("deep fish commit to crab, dusk fish rise for the festival fly,", 98, 386);
+    ctx.fillText("and the glow grub still owns the night.", 98, 416);
+  }
+  button(state, ctx, "close", 742, 634, 92, 42, "Leave", { bold: true });
 }
 
 export function drawLogbook(ctx, state) {
-  // Near full width, same as the shop: covers the dimmed rail.
-  panel(ctx, 40, 40, 1200, 640, true);
+  panel(ctx, 48, 40, 840, 640, true);
   const caughtCount = SPECIES.filter((s) => state.log[s.id]).length;
-  panelHeader(ctx, 40, 40, 1200, "Logbook",
+  panelHeader(ctx, 48, 40, 840, "Logbook",
     caughtCount + " / " + SPECIES.length + " species · best of each you have landed. Esc or L to leave.",
     ["kingfisher", "koi"]);
   const rarityOf = (s) => s.legend ? ["legend", CORAL]
     : s.rarity < 3 ? ["prize", "#b8862e"]
     : s.rarity < 8 ? ["rare", "#14707c"] : ["common", "#5a6a61"];
-  SPECIES.forEach((s, i) => {
-    // 48 cards, eight across and six down: the whole estuary on
-    // one page, coloured where landed, silhouette where not.
-    const col = i % 8, r = Math.floor(i / 8);
-    const x = 70 + col * 144, y = 142 + r * 78;
+  // Two pages at reading size: the home waters, then the wreck,
+  // the festival pier and all five legends.
+  const logPage = state.logPage === 1 ? 1 : 0;
+  const pageSpecies = logPage === 0 ? SPECIES.slice(0, 30) : SPECIES.slice(30);
+  pageSpecies.forEach((s, i) => {
+    const col = i % 5, r = Math.floor(i / 5);
+    const x = 78 + col * 160, y = 144 + r * 79;
     const entry = state.log[s.id];
     ctx.fillStyle = entry ? "#fffaf0" : "#e9dfc6";
     ctx.strokeStyle = s.legend ? CORAL : "#c9b586";
     ctx.lineWidth = s.legend ? 3 : 2;
-    roundRect(ctx, x, y, 132, 70, 8); ctx.fill(); ctx.stroke();
+    roundRect(ctx, x, y, 150, 71, 9); ctx.fill(); ctx.stroke();
     // Rarity mark: a coloured chip naming how hard the fish is to meet.
     const [rarity, rarityColour] = rarityOf(s);
     ctx.fillStyle = rarityColour;
-    roundRect(ctx, x + 4, y + 4, rarity.length * 7.2 + 12, 16, 4); ctx.fill();
+    roundRect(ctx, x + 6, y + 5, rarity.length * 7.4 + 12, 16, 5); ctx.fill();
     ctx.fillStyle = "#ffffff";
     font(ctx, 800, 11);
-    ctx.fillText(rarity, x + 10, y + 16);
+    ctx.fillText(rarity, x + 12, y + 17);
     if (entry) { // depth the fish bites at, top right
       ctx.fillStyle = SOFT;
       font(ctx, 700, 11);
       ctx.textAlign = "right";
-      ctx.fillText(["surface", "mid", "deep"][s.depth], x + 128, y + 16);
+      ctx.fillText(DEPTHS[s.depth], x + 144, y + 17);
       ctx.textAlign = "left";
     }
     // Long fish (eel, pike, the legends) are squashed to the card and
     // clipped to it: nothing swims out of its own entry.
-    const cardLen = Math.min(74 * s.len, 108);
+    const cardLen = Math.min(84 * s.len, 104);
     ctx.save();
-    roundRect(ctx, x + 2, y + 2, 128, 66, 6); ctx.clip();
+    roundRect(ctx, x + 3, y + 3, 144, 65, 7); ctx.clip();
     if (entry) {
-      drawFish(ctx, s, x + 66, y + 34, cardLen, 0, false, { scaleY: 0.62 });
-    } else if (s.legend) {
-      // Legend silhouette in the species' own body colour: a hint of
-      // who it is before you ever land it.
-      ctx.globalAlpha = 0.88;
-      drawFish(ctx, { ...s, belly: s.body, pattern: "plain" },
-        x + 66, y + 31, cardLen, 0, false, { scaleY: 0.62 });
-      ctx.globalAlpha = 1;
+      drawFish(ctx, s, x + 75, y + 36, cardLen, 0, false, { scaleY: 0.66 });
     } else {
       ctx.globalAlpha = 0.62;
       drawFish(ctx, { ...s, body: "#22302b", belly: "#22302b", pattern: "plain" },
-        x + 66, y + 34, cardLen, 0, false, { scaleY: 0.62 });
+        x + 75, y + 36, cardLen, 0, false, { scaleY: 0.66 });
       ctx.globalAlpha = 1;
     }
     ctx.restore();
     ctx.textAlign = "center";
     if (entry) {
       ctx.fillStyle = INK;
-      // Long names shrink to their card instead of spilling over it.
-      let nameSize = 13.5;
-      font(ctx, 800, nameSize);
-      while (ctx.measureText(s.name).width > 124 && nameSize > 10) {
-        nameSize -= 0.5;
-        font(ctx, 800, nameSize);
-      }
-      ctx.fillText(s.name, x + 66, y + 56);
+      font(ctx, 800, 13.5);
+      ctx.fillText(s.name, x + 75, y + 58);
       ctx.fillStyle = SOFT;
       font(ctx, 700, 12);
-      ctx.fillText("best " + entry.best.toFixed(1) + " kg · x" + entry.count, x + 66, y + 67);
-    } else if (s.legend) {
-      // Concrete hint from the species data: where, how deep, when.
-      const spotShort = { jetty: "Jetty", marsh: "Marsh", channel: "Channel", wreck: "Wreck", festival: "Festival" };
-      const hint = spotShort[s.spots[0]] + " - " + ["surface", "mid", "deep"][s.depth]
-        + " - " + s.phases.slice(0, 2).map((p) => PHASES[p]).join("/");
-      ctx.fillStyle = SOFT;
-      let hintSize = 12.5;
-      font(ctx, 800, hintSize);
-      while (ctx.measureText(hint).width > 124 && hintSize > 9.5) {
-        hintSize -= 0.5;
-        font(ctx, 800, hintSize);
-      }
-      ctx.fillText(hint, x + 66, y + 62);
+      ctx.fillText("best " + entry.best.toFixed(1) + " kg · x" + entry.count, x + 75, y + 69);
     } else {
       ctx.fillStyle = SOFT;
-      font(ctx, 800, 13);
-      ctx.fillText("Not caught yet", x + 66, y + 60);
+      font(ctx, 800, 13.5);
+      if (s.legend) {
+        const spotName = { jetty: "Jetty", marsh: "Marsh", channel: "Channel", wreck: "Wreck", festival: "Festival" }[s.spots[0]];
+        const hours = s.phases.map((p) => ["dawn", "morning", "noon", "dusk", "night"][p]).join("/");
+        font(ctx, 800, 12.5);
+        ctx.fillText(spotName + " · " + DEPTHS[s.depth] + " · " + hours, x + 75, y + 62);
+      } else {
+        ctx.fillText("Not caught yet", x + 75, y + 62);
+      }
     }
     ctx.textAlign = "left";
   });
-  button(state, ctx, "close", 1112, 622, 92, 42, "Leave", { bold: true });
+  if (logPage === 0) {
+    button(state, ctx, "logpage", 78, 622, 330, 42, "Wreck, festival and legends page", { bold: true, size: 16 });
+  } else {
+    button(state, ctx, "logpage", 78, 622, 330, 42, "Back to the home waters", { bold: true, size: 16 });
+    ctx.fillStyle = SOFT;
+    font(ctx, 700, 17, "Georgia, serif");
+    ctx.fillText("Five legends, one per water. Dawn, dusk and night are their hours.", 78, 420);
+  }
+  button(state, ctx, "close", 764, 622, 92, 42, "Leave", { bold: true });
 }
 
 export function drawSummary(ctx, state) {
@@ -762,10 +763,7 @@ export function drawTitle(ctx, state) {
   ctx.fillText("LOWTIDE LEDGER", SCENE_W / 2, 210);
   font(ctx, 700, 24);
   ctx.fillStyle = AMBER;
-  ctx.fillText("Seven days of fishing to pay back the jetty loan: " + LOAN + " coins.", SCENE_W / 2, 252);
-  font(ctx, 800, 19);
-  ctx.fillStyle = PAPER;
-  ctx.fillText(SPECIES.length + " species · " + SPOTS.length + " grounds · " + shopRows(state).length + " shop rows · 3 market orders a day", SCENE_W / 2, 282);
+  ctx.fillText("Seven days of fishing to pay back the jetty loan: " + LOAN + " coins.", SCENE_W / 2, 258);
   ctx.fillStyle = PAPER;
   font(ctx, 600, 20);
   const how = [
